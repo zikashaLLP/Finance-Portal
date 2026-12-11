@@ -26,6 +26,10 @@ interface AppModalProps {
   cancelLabel?: string;
   primaryLabel: string;
   onPrimary: () => void;
+  /** Disables the primary button. */
+  primaryDisabled?: boolean;
+  /** Replaces the default Cancel / Primary footer entirely. */
+  footer?: React.ReactNode;
 }
 
 export function AppModal({
@@ -40,12 +44,14 @@ export function AppModal({
   cancelLabel = "Cancel",
   primaryLabel,
   onPrimary,
+  primaryDisabled,
+  footer,
 }: AppModalProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       <DialogContent
         className={cn(
-          "p-0 gap-0 !rounded-[15px] overflow-hidden border-0 shadow-2xl [&>button]:hidden",
+          "p-0 gap-0 !rounded-[15px] overflow-hidden border-0 shadow-2xl bg-card [&>button]:hidden",
           maxWidth,
         )}
       >
@@ -84,6 +90,7 @@ export function AppModal({
         {children}
 
         {/* Footer */}
+        {footer ?? (
         <div className="px-6 py-4 border-t border-border flex items-center justify-end gap-2.5 bg-background">
           <Button
             variant="outline"
@@ -94,11 +101,13 @@ export function AppModal({
           </Button>
           <Button
             onClick={onPrimary}
+            disabled={primaryDisabled}
             className="h-9 px-5 rounded-[10px] text-sm font-medium bg-foreground text-background hover:bg-foreground/90"
           >
             {primaryLabel}
           </Button>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );
