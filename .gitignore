@@ -47,3 +47,6 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# reference screenshots / decks from the old app — never committed
+screenshots/
