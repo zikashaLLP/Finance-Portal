@@ -8,7 +8,7 @@ import Pagination from "@/shared/components/Pagination";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { mockKarigars } from "../data/mockKarigar";
 
 /* ═══════════════════════════════════════════════
@@ -45,18 +45,18 @@ interface MaterialRow {
   weight: number; weightUnit: "ct" | "g"; purityQuality: string; date: string; comment: string;
 }
 const MATERIALS_DATA: MaterialRow[] = [
-  { id:"m1",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:3.170, weightUnit:"ct", purityQuality:"CVD", date:"14/07/2026", comment:"cvd 492 pc dtc and sunny" },
-  { id:"m2",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.020, weightUnit:"ct", purityQuality:"2D",  date:"14/07/2026", comment:"sj stock" },
-  { id:"m3",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.050, weightUnit:"ct", purityQuality:"2D",  date:"14/07/2026", comment:"sj stock" },
-  { id:"m4",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.080, weightUnit:"ct", purityQuality:"2D",  date:"14/07/2026", comment:"sj stock" },
-  { id:"m5",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.130, weightUnit:"ct", purityQuality:"1D",  date:"14/07/2026", comment:"1 pc sj stock" },
-  { id:"m6",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:4.000, weightUnit:"ct", purityQuality:"CVD", date:"14/07/2026", comment:"Anjali diamond se liaa hai" },
-  { id:"m7",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.100, weightUnit:"ct", purityQuality:"CVD", date:"11/07/2026", comment:"sunny se liaa hai" },
-  { id:"m8",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.120, weightUnit:"ct", purityQuality:"2D",  date:"11/07/2026", comment:"sj stock 5 pc" },
-  { id:"m9",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.250, weightUnit:"ct", purityQuality:"CVD", date:"11/07/2026", comment:"anjali diamond" },
-  { id:"m10", karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.060, weightUnit:"ct", purityQuality:"2D",  date:"07/07/2026", comment:"sj stock" },
-  { id:"m11", karigar:"AMRESH DADA",      materialType:"Loose_diamond", transactionType:"issue", weight:1.200, weightUnit:"ct", purityQuality:"Natural", date:"04/07/2026", comment:"natural diamond lot" },
-  { id:"m12", karigar:"NITIN KARIGAR UNIQUE", materialType:"Loose_diamond", transactionType:"receive", weight:0.900, weightUnit:"ct", purityQuality:"CVD", date:"02/07/2026", comment:"job done" },
+  { id:"m1",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:3.170, weightUnit:"ct", purityQuality:"CVD", date:"2026-07-14", comment:"cvd 492 pc dtc and sunny" },
+  { id:"m2",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.020, weightUnit:"ct", purityQuality:"2D",  date:"2026-07-14", comment:"sj stock" },
+  { id:"m3",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.050, weightUnit:"ct", purityQuality:"2D",  date:"2026-07-14", comment:"sj stock" },
+  { id:"m4",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.080, weightUnit:"ct", purityQuality:"2D",  date:"2026-07-14", comment:"sj stock" },
+  { id:"m5",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.130, weightUnit:"ct", purityQuality:"1D",  date:"2026-07-14", comment:"1 pc sj stock" },
+  { id:"m6",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:4.000, weightUnit:"ct", purityQuality:"CVD", date:"2026-07-14", comment:"Anjali diamond se liaa hai" },
+  { id:"m7",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.100, weightUnit:"ct", purityQuality:"CVD", date:"2026-07-11", comment:"sunny se liaa hai" },
+  { id:"m8",  karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.120, weightUnit:"ct", purityQuality:"2D",  date:"2026-07-11", comment:"sj stock 5 pc" },
+  { id:"m9",  karigar:"DILIP BHAI SURAT", materialType:"Loose_diamond", transactionType:"issue", weight:0.250, weightUnit:"ct", purityQuality:"CVD", date:"2026-07-11", comment:"anjali diamond" },
+  { id:"m10", karigar:"HIRANMAY DADA",    materialType:"Loose_diamond", transactionType:"issue", weight:0.060, weightUnit:"ct", purityQuality:"2D",  date:"2026-07-07", comment:"sj stock" },
+  { id:"m11", karigar:"AMRESH DADA",      materialType:"Loose_diamond", transactionType:"issue", weight:1.200, weightUnit:"ct", purityQuality:"Natural", date:"2026-07-04", comment:"natural diamond lot" },
+  { id:"m12", karigar:"NITIN KARIGAR UNIQUE", materialType:"Loose_diamond", transactionType:"receive", weight:0.900, weightUnit:"ct", purityQuality:"CVD", date:"2026-07-02", comment:"job done" },
 ];
 
 interface ReceiptRow {
@@ -81,17 +81,17 @@ interface PaymentRow {
   description: string; date: string;
 }
 const PAYMENTS_DATA: PaymentRow[] = [
-  { id:"p1",  karigar:"",               amount:300,   paymentMode:"Cash", description:"SANDWICH",              date:"14/07/2026" },
-  { id:"p2",  karigar:"",               amount:3000,  paymentMode:"Cash", description:"DONATION TO JIMIT BHAI",date:"14/07/2026" },
-  { id:"p3",  karigar:"",               amount:300,   paymentMode:"Cash", description:"VIKAS",                 date:"14/07/2026" },
-  { id:"p4",  karigar:"",               amount:400,   paymentMode:"Cash", description:"ANISH DISHIT SIR & AUTO",date:"14/07/2026" },
-  { id:"p5",  karigar:"",               amount:200,   paymentMode:"Cash", description:"VIKAS VARIYALI",        date:"14/07/2026" },
-  { id:"p6",  karigar:"",               amount:100,   paymentMode:"Cash", description:"DEVA FOR AUTO",         date:"14/07/2026" },
-  { id:"p7",  karigar:"",               amount:3000,  paymentMode:"Cash", description:"INDER MOTIWALA",        date:"14/07/2026" },
-  { id:"p8",  karigar:"",               amount:100,   paymentMode:"Cash", description:"INDER",                 date:"14/07/2026" },
-  { id:"p9",  karigar:"HIRANMAY DADA",  amount:5000,  paymentMode:"UPI",  description:"Advance for order 1519",date:"11/07/2026" },
-  { id:"p10", karigar:"DILIP BHAI SURAT", amount:8000, paymentMode:"UPI", description:"Advance for order 1517",date:"11/07/2026" },
-  { id:"p11", karigar:"AMRESH DADA",    amount:10000, paymentMode:"NEFT", description:"Partial payment",       date:"04/07/2026" },
+  { id:"p1",  karigar:"",               amount:300,   paymentMode:"Cash", description:"SANDWICH",              date:"2026-07-14" },
+  { id:"p2",  karigar:"",               amount:3000,  paymentMode:"Cash", description:"DONATION TO JIMIT BHAI",date:"2026-07-14" },
+  { id:"p3",  karigar:"",               amount:300,   paymentMode:"Cash", description:"VIKAS",                 date:"2026-07-14" },
+  { id:"p4",  karigar:"",               amount:400,   paymentMode:"Cash", description:"ANISH DISHIT SIR & AUTO",date:"2026-07-14" },
+  { id:"p5",  karigar:"",               amount:200,   paymentMode:"Cash", description:"VIKAS VARIYALI",        date:"2026-07-14" },
+  { id:"p6",  karigar:"",               amount:100,   paymentMode:"Cash", description:"DEVA FOR AUTO",         date:"2026-07-14" },
+  { id:"p7",  karigar:"",               amount:3000,  paymentMode:"Cash", description:"INDER MOTIWALA",        date:"2026-07-14" },
+  { id:"p8",  karigar:"",               amount:100,   paymentMode:"Cash", description:"INDER",                 date:"2026-07-14" },
+  { id:"p9",  karigar:"HIRANMAY DADA",  amount:5000,  paymentMode:"UPI",  description:"Advance for order 1519",date:"2026-07-11" },
+  { id:"p10", karigar:"DILIP BHAI SURAT", amount:8000, paymentMode:"UPI", description:"Advance for order 1517",date:"2026-07-11" },
+  { id:"p11", karigar:"AMRESH DADA",    amount:10000, paymentMode:"NEFT", description:"Partial payment",       date:"2026-07-04" },
 ];
 
 const MONTHS       = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -251,7 +251,7 @@ function MaterialsTab({ karigarFilter }: { karigarFilter: string }) {
               {r.purityQuality}
             </span>
           </td>
-          <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{r.date}</td>
+          <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.date)}</td>
           <td className="px-5 py-3.5 text-xs text-muted-foreground max-w-[200px]">
             <span className="line-clamp-1">{r.comment}</span>
           </td>
@@ -339,7 +339,7 @@ function PaymentsTab({ karigarFilter }: { karigarFilter: string }) {
               </span>
             </td>
             <td className="px-5 py-3.5 text-xs font-medium text-foreground uppercase tracking-wide">{r.description}</td>
-            <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{r.date}</td>
+            <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.date)}</td>
           </tr>
         ))}
         {rows.length === 0 && (

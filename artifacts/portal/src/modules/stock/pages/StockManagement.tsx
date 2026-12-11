@@ -182,7 +182,7 @@ function ViewItemModal({ item, onClose }: { item: StockItem | null; onClose: () 
           <Row label="Gold Weight"   value={`${item.goldWeight.toFixed(3)}g${item.karat ? ` • ${item.karat}` : ""}`} />
           <Row label="Diamond"       value={item.diamondWeight > 0 ? `${item.diamondWeight.toFixed(3)}ct` : "—"} />
           <Row label="Source"        value={src.label} />
-          <Row label="Value"         value={item.value > 0 ? fmtAmt(item.value) : "₹0"} />
+          <Row label="Value"         value={item.value > 0 ? fmtAmt(item.value) : "Not recorded"} />
           {item.comment && <Row label="Comment" value={item.comment} />}
         </div>
         <div className="px-6 pb-5">
@@ -259,7 +259,7 @@ function StockTable({ items, onView, onDelete }: {
                     </span>
                   </td>
                   <td className="px-5 py-3.5 tabular-nums text-xs font-semibold text-foreground">
-                    {item.value > 0 ? fmtAmt(item.value) : <span className="text-muted-foreground/50">₹0</span>}
+                    {item.value > 0 ? fmtAmt(item.value) : <span className="text-muted-foreground/40" title="No value recorded">—</span>}
                   </td>
                   <td className="px-5 py-3.5">
                     <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border", sm.cls)}>
@@ -270,7 +270,7 @@ function StockTable({ items, onView, onDelete }: {
                     {item.comment || <span className="text-muted-foreground/30">—</span>}
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1">
                       <button onClick={() => onView(item)} title="View"
                         className="h-7 px-2.5 rounded-lg text-[11px] font-medium border border-border text-foreground hover:bg-muted/40 transition-colors">
                         View
@@ -412,17 +412,17 @@ export default function StockManagement() {
               key={t.key}
               onClick={() => switchTab(t.key)}
               className={cn(
-                "flex items-center gap-1.5 px-5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0",
+                "flex items-center gap-1 px-2.5 py-3 text-[13px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0",
                 tab === t.key
                   ? "border-foreground text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              <t.icon className="h-3.5 w-3.5" />
+              <t.icon className="h-3.5 w-3.5 shrink-0" />
               {t.label}
               {t.count !== undefined && (
                 <span className={cn(
-                  "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold",
+                  "inline-flex items-center px-1 py-0.5 rounded-md text-[10px] font-bold",
                   tab === t.key ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
                 )}>
                   {t.count}

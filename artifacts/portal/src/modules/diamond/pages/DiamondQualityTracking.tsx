@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Gem, RefreshCw, Plus, Edit, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import DiamondOrders from "./DiamondOrders";
 
 type OuterTab = "tracking" | "orders";
@@ -16,66 +16,72 @@ type IssueRow    = { date: string; weight: number; issuedTo: string; comment: st
 type Quality = {
   id: string;
   name: string;
-  stock: number;
   purchases: PurchaseRow[];
   issues: IssueRow[];
 };
 
+/** Current stock = total purchased − total issued. */
+const stockOf = (q: Quality) =>
+  q.purchases.reduce((s, p) => s + p.weight, 0) - q.issues.reduce((s, i) => s + i.weight, 0);
+
 const QUALITIES: Quality[] = [
   {
-    id:"shade", name:"SHADE", stock:2.533,
+    id:"shade", name:"SHADE",
     purchases:[
-      { date:"1/28/2026",  weight:3.285, price:1       },
-      { date:"12/20/2025", weight:4.370, price:15200   },
-      { date:"12/20/2025", weight:4.370, price:13064   },
-    ],
-    issues:[],
-  },
-  {
-    id:"4d", name:"4D", stock:7.123,
-    purchases:[
-      { date:"10/7/2026",  weight:2.500, price:8500    },
-      { date:"9/15/2026",  weight:4.623, price:12000   },
+      { date:"2026-01-28", weight:3.285, price:10512   },
+      { date:"2025-12-20", weight:4.370, price:15200   },
+      { date:"2025-12-20", weight:4.370, price:13064   },
     ],
     issues:[
-      { date:"10/10/2026", weight:0.300, issuedTo:"Karigar 23", comment:"Ring set" },
+      { date:"2026-03-18", weight:5.122, issuedTo:"Karigar 7",  comment:"Order 1490" },
+      { date:"2026-02-05", weight:4.370, issuedTo:"Karigar 12", comment:"Bulk issue" },
     ],
   },
   {
-    id:"cvd", name:"CVD", stock:3.170,
+    id:"4d", name:"4D",
     purchases:[
-      { date:"7/10/2026",  weight:2.500, price:48000   },
-      { date:"7/4/2026",   weight:0.800, price:16000   },
-      { date:"7/1/2026",   weight:2.100, price:29400   },
+      { date:"2026-10-07",  weight:2.500, price:8500    },
+      { date:"2026-09-15",  weight:4.623, price:12000   },
     ],
     issues:[
-      { date:"7/14/2026",  weight:3.170, issuedTo:"Karigar 23", comment:"Order 1525" },
+      { date:"2026-10-10", weight:0.300, issuedTo:"Karigar 23", comment:"Ring set" },
     ],
   },
   {
-    id:"2d", name:"2D", stock:0.070,
+    id:"cvd", name:"CVD",
     purchases:[
-      { date:"6/20/2026",  weight:5.000, price:25000   },
+      { date:"2026-07-10",  weight:2.500, price:48000   },
+      { date:"2026-07-04",   weight:0.800, price:16000   },
+      { date:"2026-07-01",   weight:2.100, price:29400   },
     ],
     issues:[
-      { date:"7/14/2026",  weight:0.020, issuedTo:"Karigar 23", comment:"Order 1524" },
-      { date:"7/14/2026",  weight:0.050, issuedTo:"Karigar 23", comment:"Order 1523" },
-      { date:"7/10/2026",  weight:4.860, issuedTo:"Karigar 12", comment:"Bulk issue"  },
+      { date:"2026-07-14",  weight:3.170, issuedTo:"Karigar 23", comment:"Order 1525" },
     ],
   },
   {
-    id:"1d", name:"1D", stock:8.360,
+    id:"2d", name:"2D",
     purchases:[
-      { date:"7/13/2026",  weight:10.000, price:450000 },
+      { date:"2026-06-20",  weight:5.000, price:25000   },
     ],
     issues:[
-      { date:"7/12/2026",  weight:1.640, issuedTo:"Karigar 7",  comment:"Order 2012" },
+      { date:"2026-07-14",  weight:0.020, issuedTo:"Karigar 23", comment:"Order 1524" },
+      { date:"2026-07-14",  weight:0.050, issuedTo:"Karigar 23", comment:"Order 1523" },
+      { date:"2026-07-10",  weight:4.860, issuedTo:"Karigar 12", comment:"Bulk issue"  },
     ],
   },
   {
-    id:"solitaire", name:"Solitaire", stock:1.500,
+    id:"1d", name:"1D",
     purchases:[
-      { date:"7/4/2026",   weight:1.500, price:96171   },
+      { date:"2026-07-13",  weight:10.000, price:450000 },
+    ],
+    issues:[
+      { date:"2026-07-14",  weight:1.640, issuedTo:"Karigar 7",  comment:"Order 2012" },
+    ],
+  },
+  {
+    id:"solitaire", name:"Solitaire",
+    purchases:[
+      { date:"2026-07-04",   weight:1.500, price:96171   },
     ],
     issues:[],
   },
@@ -101,7 +107,7 @@ function PurchaseTable({ purchases }: { purchases: PurchaseRow[] }) {
         <tbody className="divide-y divide-border">
           {purchases.map((r, i) => (
             <tr key={i} className="hover:bg-muted/20 transition-colors">
-              <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{r.date}</td>
+              <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.date)}</td>
               <td className="px-5 py-3.5 text-xs font-semibold text-foreground tabular-nums">{r.weight.toFixed(3)}</td>
               <td className="px-5 py-3.5 text-xs text-foreground tabular-nums">
                 {r.weight > 0 ? fmtINR(r.price / r.weight) : "—"}
@@ -157,7 +163,7 @@ function IssueTable({ issues }: { issues: IssueRow[] }) {
         <tbody className="divide-y divide-border">
           {issues.map((r, i) => (
             <tr key={i} className="hover:bg-muted/20 transition-colors">
-              <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{r.date}</td>
+              <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.date)}</td>
               <td className="px-5 py-3.5 text-xs font-semibold text-foreground tabular-nums">{r.weight.toFixed(3)}</td>
               <td className="px-5 py-3.5 text-xs text-foreground">{r.issuedTo}</td>
               <td className="px-5 py-3.5 text-xs text-muted-foreground">{r.comment}</td>
@@ -227,7 +233,7 @@ function QualityPanel({ q }: { q: Quality }) {
         </div>
         <div className="text-sm">
           Stock:{" "}
-          <span className="font-bold text-emerald-600 tabular-nums">{q.stock.toFixed(3)} ct</span>
+          <span className="font-bold text-emerald-600 tabular-nums">{stockOf(q).toFixed(3)} ct</span>
         </div>
       </div>
 
@@ -242,7 +248,7 @@ function QualityPanel({ q }: { q: Quality }) {
 export default function DiamondQualityTracking() {
   const [outerTab, setOuterTab] = useState<OuterTab>("tracking");
   const [activeId, setActiveId] = useState(QUALITIES[0].id);
-  const totalStock = QUALITIES.reduce((s, q) => s + q.stock, 0);
+  const totalStock = QUALITIES.reduce((s, q) => s + stockOf(q), 0);
   const activeQuality = QUALITIES.find(q => q.id === activeId)!;
 
   return (
@@ -307,7 +313,7 @@ export default function DiamondQualityTracking() {
                   ? "bg-emerald-100 text-emerald-700"
                   : "bg-muted text-muted-foreground"
               )}>
-                {q.stock.toFixed(2)}ct
+                {stockOf(q).toFixed(2)}ct
               </span>
             </button>
           ))}

@@ -3,7 +3,7 @@ import {
   ShoppingBag, Plus, Search, RefreshCw,
   Eye, Edit, Trash2, ChevronDown,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate, todayISO } from "@/lib/utils";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
 import Pagination from "@/shared/components/Pagination";
 import PurchaseModal, { type PurchaseFormValues, type PurchaseItemType } from "../components/PurchaseModal";
@@ -22,18 +22,18 @@ type Purchase = {
 };
 
 const INITIAL_PURCHASES: Purchase[] = [
-  { id:"p1",  lotNo:"CVD-AUTO-569", date:"13/7/2026", seller:"ANJALI LABTECH LIMITED",   itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:32619.72  },
-  { id:"p2",  lotNo:"CVD-AUTO-565", date:"10/7/2026", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:1512.00   },
-  { id:"p3",  lotNo:"CVD-AUTO-564", date:"10/7/2026", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:57.60     },
-  { id:"p4",  lotNo:"CVD-AUTO-563", date:"10/7/2026", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:907.20    },
-  { id:"p5",  lotNo:"CVD-AUTO-562", date:"10/7/2026", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:6854.40   },
-  { id:"p6",  lotNo:"solitaire-AUTO-560", date:"4/7/2026", seller:"Chintan",             itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:96171.00  },
-  { id:"p7",  lotNo:"3D-AUTO-558",  date:"1/7/2026",  seller:"YUVRAJ BHAI",              itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:41900.00  },
-  { id:"p8",  lotNo:"GJ-AUTO-545",  date:"25/6/2026", seller:"RAMESH JEWELLERS",         itemType:"Gold Jewellery",    itemName:"CHAIN 22K",     goldWeight:"12.50g",  totalAmount:78500.00  },
-  { id:"p9",  lotNo:"GJ-AUTO-544",  date:"25/6/2026", seller:"MARUTI EXPORT",            itemType:"Gold Jewellery",    itemName:"PENDANT SET",   goldWeight:"8.20g",   totalAmount:51200.00  },
-  { id:"p10", lotNo:"DJ-AUTO-532",  date:"20/6/2026", seller:"ANJALI LABTECH LIMITED",   itemType:"Diamond Jewellery", itemName:"RING SET",      goldWeight:"5.10g",   totalAmount:125000.00 },
-  { id:"p11", lotNo:"PG-AUTO-520",  date:"15/6/2026", seller:"VIKRAM PAGHARIYA",         itemType:"Pure Gold",         itemName:"24K Bar",       goldWeight:"100.00g", totalAmount:631000.00 },
-  { id:"p12", lotNo:"CVD-AUTO-515", date:"12/6/2026", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:4280.00   },
+  { id:"p1",  lotNo:"CVD-AUTO-569", date:"2026-07-13", seller:"ANJALI LABTECH LIMITED",   itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:32619.72  },
+  { id:"p2",  lotNo:"CVD-AUTO-565", date:"2026-07-10", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:1512.00   },
+  { id:"p3",  lotNo:"CVD-AUTO-564", date:"2026-07-10", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:57.60     },
+  { id:"p4",  lotNo:"CVD-AUTO-563", date:"2026-07-10", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:907.20    },
+  { id:"p5",  lotNo:"CVD-AUTO-562", date:"2026-07-10", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:6854.40   },
+  { id:"p6",  lotNo:"solitaire-AUTO-560", date:"2026-07-04", seller:"Chintan",             itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:96171.00  },
+  { id:"p7",  lotNo:"3D-AUTO-558",  date:"2026-07-01",  seller:"YUVRAJ BHAI",              itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:41900.00  },
+  { id:"p8",  lotNo:"GJ-AUTO-545",  date:"2026-06-25", seller:"RAMESH JEWELLERS",         itemType:"Gold Jewellery",    itemName:"CHAIN 22K",     goldWeight:"12.50g",  totalAmount:78500.00  },
+  { id:"p9",  lotNo:"GJ-AUTO-544",  date:"2026-06-25", seller:"MARUTI EXPORT",            itemType:"Gold Jewellery",    itemName:"PENDANT SET",   goldWeight:"8.20g",   totalAmount:51200.00  },
+  { id:"p10", lotNo:"DJ-AUTO-532",  date:"2026-06-20", seller:"ANJALI LABTECH LIMITED",   itemType:"Diamond Jewellery", itemName:"RING SET",      goldWeight:"5.10g",   totalAmount:125000.00 },
+  { id:"p11", lotNo:"PG-AUTO-520",  date:"2026-06-15", seller:"VIKRAM PAGHARIYA",         itemType:"Pure Gold",         itemName:"24K Bar",       goldWeight:"100.00g", totalAmount:631000.00 },
+  { id:"p12", lotNo:"CVD-AUTO-515", date:"2026-06-12", seller:"Sunny DTC",                itemType:"Loose Diamond",     itemName:"Loose Diamond", goldWeight:null,      totalAmount:4280.00   },
 ];
 
 const ITEM_TYPES = ["All Types", "Loose Diamond", "Gold Jewellery", "Diamond Jewellery", "Pure Gold", "Old Gold", "Gold Coins"];
@@ -76,7 +76,7 @@ export default function PurchaseManagement() {
     setPurchases((current) => [{
       id: `p-${Date.now()}`,
       lotNo: form.lotNumber,
-      date: new Intl.DateTimeFormat("en-GB").format(new Date()),
+      date: todayISO(),
       seller: form.sellerName,
       itemType: form.itemType,
       itemName: form.itemName,
@@ -170,7 +170,7 @@ export default function PurchaseManagement() {
                         <span className="text-xs font-semibold text-foreground tabular-nums">{p.lotNo}</span>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">{p.date}</span>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">{formatDate(p.date)}</span>
                       </td>
                       <td className="px-5 py-3.5">
                         <span className="text-sm font-medium text-foreground">{p.seller}</span>

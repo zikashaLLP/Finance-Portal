@@ -81,7 +81,8 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function fmtDate(s: string) {
+function fmtDate(s?: string) {
+  if (!s) return "";
   return new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 

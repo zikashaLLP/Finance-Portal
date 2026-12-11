@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Wallet, Landmark, TrendingUp, TrendingDown, Bell, SlidersHorizontal, Receipt } from "lucide-react";
+import { Wallet, Landmark, TrendingUp, TrendingDown, SlidersHorizontal, Receipt } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { mockTransactions } from "../data/mockTransactions";
 import MetricCard from "../components/MetricCard";
@@ -102,15 +102,6 @@ export default function Transactions() {
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Opening Balance
-            </button>
-
-            {/* Bell */}
-            <button
-              className="relative h-9 w-9 flex items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-foreground transition-colors shadow-sm"
-              data-testid="btn-notifications"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-2 right-2.5 flex h-2 w-2 rounded-full bg-red-500 ring-2 ring-background" />
             </button>
           </div>
         </div>

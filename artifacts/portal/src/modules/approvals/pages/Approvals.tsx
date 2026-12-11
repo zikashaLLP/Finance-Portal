@@ -3,7 +3,7 @@ import {
   ClipboardCheck, Clock, CheckCircle2, AlertCircle, FileText,
   Search, ChevronDown, Download, Plus,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
 
 /* ── MOCK DATA ── */
@@ -23,18 +23,18 @@ type Approval = {
 };
 
 const MOCK: Approval[] = [
-  { id:"APP000216", item:"SJM (GLR/24)", weight:"3.440g", kt:"22K", source:"Stock Item", sourceRef:"GLR/24",  sourceType:"Vendor",  recipient:"DTC NEW (ARPIT SIR)", recipientType:"Vendor",  value:0, date:"13/7/2026", status:"given"    },
-  { id:"APP000215", item:"SJM (GLR/31)", weight:"2.600g", kt:"22K", source:"Stock Item", sourceRef:"GLR/31",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"8/7/2026",  status:"received" },
-  { id:"APP000214", item:"SJM (LR18/5)", weight:"2.770g", kt:"18K", source:"Stock Item", sourceRef:"LR18/5",  sourceType:"Client",  recipient:"Arpit Thakkar",       recipientType:"Client",  value:0, date:"8/7/2026",  status:"received" },
-  { id:"APP000213", item:"SJM (GLR/54)", weight:"3.120g", kt:"22K", source:"Stock Item", sourceRef:"GLR/54",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"8/7/2026",  status:"received" },
-  { id:"APP000212", item:"SJM (GLR/22)", weight:"4.100g", kt:"22K", source:"Stock Item", sourceRef:"GLR/22",  sourceType:"Vendor",  recipient:"DTC NEW",             recipientType:"Vendor",  value:0, date:"7/7/2026",  status:"received" },
-  { id:"APP000211", item:"BRC (BR/04)",  weight:"1.890g", kt:"18K", source:"Stock Item", sourceRef:"BR/04",   sourceType:"Client",  recipient:"Priya Shah",          recipientType:"Client",  value:0, date:"7/7/2026",  status:"received" },
-  { id:"APP000210", item:"SJM (GLR/18)", weight:"3.560g", kt:"22K", source:"Stock Item", sourceRef:"GLR/18",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"6/7/2026",  status:"overdue"  },
-  { id:"APP000209", item:"NKL (NK/11)",  weight:"2.230g", kt:"22K", source:"Stock Item", sourceRef:"NK/11",   sourceType:"Vendor",  recipient:"Rakesh Vendor",       recipientType:"Vendor",  value:0, date:"5/7/2026",  status:"overdue"  },
-  { id:"APP000208", item:"SJM (GLR/09)", weight:"4.450g", kt:"22K", source:"Stock Item", sourceRef:"GLR/09",  sourceType:"Client",  recipient:"Meera Patel",         recipientType:"Client",  value:0, date:"5/7/2026",  status:"overdue"  },
-  { id:"APP000207", item:"RNG (RG/22)",  weight:"1.650g", kt:"18K", source:"Stock Item", sourceRef:"RG/22",   sourceType:"Client",  recipient:"Jai Mehta",           recipientType:"Client",  value:0, date:"4/7/2026",  status:"given"    },
-  { id:"APP000206", item:"SJM (GLR/44)", weight:"3.880g", kt:"22K", source:"Stock Item", sourceRef:"GLR/44",  sourceType:"Vendor",  recipient:"DTC NEW (ARPIT SIR)", recipientType:"Vendor",  value:0, date:"3/7/2026",  status:"given"    },
-  { id:"APP000205", item:"CHN (CH/15)",  weight:"5.120g", kt:"22K", source:"Stock Item", sourceRef:"CH/15",   sourceType:"Client",  recipient:"Sunita Desai",        recipientType:"Client",  value:0, date:"2/7/2026",  status:"given"    },
+  { id:"APP000216", item:"SJM (GLR/24)", weight:"3.440g", kt:"22K", source:"Stock Item", sourceRef:"GLR/24",  sourceType:"Vendor",  recipient:"DTC NEW (ARPIT SIR)", recipientType:"Vendor",  value:0, date:"2026-07-13", status:"given"    },
+  { id:"APP000215", item:"SJM (GLR/31)", weight:"2.600g", kt:"22K", source:"Stock Item", sourceRef:"GLR/31",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"2026-07-08",  status:"received" },
+  { id:"APP000214", item:"SJM (LR18/5)", weight:"2.770g", kt:"18K", source:"Stock Item", sourceRef:"LR18/5",  sourceType:"Client",  recipient:"Arpit Thakkar",       recipientType:"Client",  value:0, date:"2026-07-08",  status:"received" },
+  { id:"APP000213", item:"SJM (GLR/54)", weight:"3.120g", kt:"22K", source:"Stock Item", sourceRef:"GLR/54",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"2026-07-08",  status:"received" },
+  { id:"APP000212", item:"SJM (GLR/22)", weight:"4.100g", kt:"22K", source:"Stock Item", sourceRef:"GLR/22",  sourceType:"Vendor",  recipient:"DTC NEW",             recipientType:"Vendor",  value:0, date:"2026-07-07",  status:"received" },
+  { id:"APP000211", item:"BRC (BR/04)",  weight:"1.890g", kt:"18K", source:"Stock Item", sourceRef:"BR/04",   sourceType:"Client",  recipient:"Priya Shah",          recipientType:"Client",  value:0, date:"2026-07-07",  status:"received" },
+  { id:"APP000210", item:"SJM (GLR/18)", weight:"3.560g", kt:"22K", source:"Stock Item", sourceRef:"GLR/18",  sourceType:"Vendor",  recipient:"Arpit",               recipientType:"Vendor",  value:0, date:"2026-07-06",  status:"overdue"  },
+  { id:"APP000209", item:"NKL (NK/11)",  weight:"2.230g", kt:"22K", source:"Stock Item", sourceRef:"NK/11",   sourceType:"Vendor",  recipient:"Rakesh Vendor",       recipientType:"Vendor",  value:0, date:"2026-07-05",  status:"overdue"  },
+  { id:"APP000208", item:"SJM (GLR/09)", weight:"4.450g", kt:"22K", source:"Stock Item", sourceRef:"GLR/09",  sourceType:"Client",  recipient:"Meera Patel",         recipientType:"Client",  value:0, date:"2026-07-05",  status:"overdue"  },
+  { id:"APP000207", item:"RNG (RG/22)",  weight:"1.650g", kt:"18K", source:"Stock Item", sourceRef:"RG/22",   sourceType:"Client",  recipient:"Jai Mehta",           recipientType:"Client",  value:0, date:"2026-07-04",  status:"given"    },
+  { id:"APP000206", item:"SJM (GLR/44)", weight:"3.880g", kt:"22K", source:"Stock Item", sourceRef:"GLR/44",  sourceType:"Vendor",  recipient:"DTC NEW (ARPIT SIR)", recipientType:"Vendor",  value:0, date:"2026-07-03",  status:"given"    },
+  { id:"APP000205", item:"CHN (CH/15)",  weight:"5.120g", kt:"22K", source:"Stock Item", sourceRef:"CH/15",   sourceType:"Client",  recipient:"Sunita Desai",        recipientType:"Client",  value:0, date:"2026-07-02",  status:"given"    },
 ];
 
 const STATUS_OPTS   = ["All Status",     "Given",    "Received", "Overdue"];
@@ -183,7 +183,7 @@ export default function Approvals() {
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="text-sm text-muted-foreground tabular-nums">{a.date}</span>
+                        <span className="text-sm text-muted-foreground tabular-nums">{formatDate(a.date)}</span>
                       </td>
                     </tr>
                   );

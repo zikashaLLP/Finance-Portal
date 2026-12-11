@@ -4,7 +4,7 @@ import {
   Clock, ArrowLeftRight, PackageCheck, Search,
   RotateCcw, AlertCircle,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 /* ══════════════════════════════════════════════
    DATA
@@ -15,12 +15,12 @@ type PendingIssue = {
 };
 
 const PENDING_ISSUES: PendingIssue[] = [
-  { id:"pi1", quality:"CVD", orderNo:1525, karigar:"Karigar 23", date:"14/07/2026", weightCt:3.170, jobDesc:"Pendant Set — oval natural diamond 18K" },
-  { id:"pi2", quality:"2D",  orderNo:1524, karigar:"Karigar 23", date:"14/07/2026", weightCt:0.020, jobDesc:"Earrings — pavé 18K rose gold" },
-  { id:"pi3", quality:"2D",  orderNo:1523, karigar:"Karigar 23", date:"14/07/2026", weightCt:0.050, jobDesc:"Ring — bezel solitaire 22K" },
-  { id:"pi4", quality:"1D",  orderNo:1520, karigar:"Karigar 18", date:"12/07/2026", weightCt:0.800, jobDesc:"Pendant — cushion cut 18K rose gold" },
-  { id:"pi5", quality:"CVD", orderNo:1518, karigar:"Karigar 15", date:"10/07/2026", weightCt:1.200, jobDesc:"Bracelet — tennis CVD diamonds 18K" },
-  { id:"pi6", quality:"4D",  orderNo:1515, karigar:"Karigar 12", date:"8/07/2026",  weightCt:0.450, jobDesc:"Necklace — drop cluster 22K" },
+  { id:"pi1", quality:"CVD", orderNo:1525, karigar:"Karigar 23", date:"2026-07-14", weightCt:3.170, jobDesc:"Pendant Set — oval natural diamond 18K" },
+  { id:"pi2", quality:"2D",  orderNo:1524, karigar:"Karigar 23", date:"2026-07-14", weightCt:0.020, jobDesc:"Earrings — pavé 18K rose gold" },
+  { id:"pi3", quality:"2D",  orderNo:1523, karigar:"Karigar 23", date:"2026-07-14", weightCt:0.050, jobDesc:"Ring — bezel solitaire 22K" },
+  { id:"pi4", quality:"1D",  orderNo:1520, karigar:"Karigar 18", date:"2026-07-12", weightCt:0.800, jobDesc:"Pendant — cushion cut 18K rose gold" },
+  { id:"pi5", quality:"CVD", orderNo:1518, karigar:"Karigar 15", date:"2026-07-10", weightCt:1.200, jobDesc:"Bracelet — tennis CVD diamonds 18K" },
+  { id:"pi6", quality:"4D",  orderNo:1515, karigar:"Karigar 12", date:"2026-07-08",  weightCt:0.450, jobDesc:"Necklace — drop cluster 22K" },
 ];
 
 type ReturnRow = {
@@ -29,11 +29,11 @@ type ReturnRow = {
 };
 
 const RETURN_HISTORY: ReturnRow[] = [
-  { id:"h1", date:"13/07/2026", quality:"CVD",   karigar:"Karigar 23", returned:0.300, original:3.470, notes:"Partial return — not cut",           orderNo:1521 },
-  { id:"h2", date:"10/07/2026", quality:"2D",    karigar:"Karigar 12", returned:1.200, original:4.860, notes:"Balance returned after job",          orderNo:1510 },
-  { id:"h3", date:"05/07/2026", quality:"SHADE", karigar:"Karigar 7",  returned:0.150, original:0.800, notes:"Shade mismatch — customer reject",    orderNo:1502 },
-  { id:"h4", date:"01/07/2026", quality:"CVD",   karigar:"Karigar 15", returned:2.500, original:2.500, notes:"Full return — job cancelled",         orderNo:1498 },
-  { id:"h5", date:"28/06/2026", quality:"1D",    karigar:"Karigar 18", returned:0.600, original:1.400, notes:"Partial — remaining in progress",     orderNo:1490 },
+  { id:"h1", date:"2026-07-13", quality:"CVD",   karigar:"Karigar 23", returned:0.300, original:3.470, notes:"Partial return — not cut",           orderNo:1521 },
+  { id:"h2", date:"2026-07-10", quality:"2D",    karigar:"Karigar 12", returned:1.200, original:4.860, notes:"Balance returned after job",          orderNo:1510 },
+  { id:"h3", date:"2026-07-05", quality:"SHADE", karigar:"Karigar 7",  returned:0.150, original:0.800, notes:"Shade mismatch — customer reject",    orderNo:1502 },
+  { id:"h4", date:"2026-07-01", quality:"CVD",   karigar:"Karigar 15", returned:2.500, original:2.500, notes:"Full return — job cancelled",         orderNo:1498 },
+  { id:"h5", date:"2026-06-28", quality:"1D",    karigar:"Karigar 18", returned:0.600, original:1.400, notes:"Partial — remaining in progress",     orderNo:1490 },
 ];
 
 type ReassortRow = {
@@ -42,9 +42,9 @@ type ReassortRow = {
 };
 
 const REASSORTMENTS: ReassortRow[] = [
-  { id:"r1", date:"15/07/2026", quality:"CVD", fromKarigar:"Karigar 23", toKarigar:"Karigar 15", weightCt:1.500, reason:"Overflow — capacity rebalance" },
-  { id:"r2", date:"12/07/2026", quality:"2D",  fromKarigar:"Karigar 12", toKarigar:"Karigar 7",  weightCt:0.320, reason:"Quality specialist required"    },
-  { id:"r3", date:"08/07/2026", quality:"1D",  fromKarigar:"Karigar 18", toKarigar:"Karigar 23", weightCt:0.800, reason:"Urgent order priority"           },
+  { id:"r1", date:"2026-07-15", quality:"CVD", fromKarigar:"Karigar 23", toKarigar:"Karigar 15", weightCt:1.500, reason:"Overflow — capacity rebalance" },
+  { id:"r2", date:"2026-07-12", quality:"2D",  fromKarigar:"Karigar 12", toKarigar:"Karigar 7",  weightCt:0.320, reason:"Quality specialist required"    },
+  { id:"r3", date:"2026-07-08", quality:"1D",  fromKarigar:"Karigar 18", toKarigar:"Karigar 23", weightCt:0.800, reason:"Urgent order priority"           },
 ];
 
 type CompletedRow = {
@@ -53,10 +53,10 @@ type CompletedRow = {
 };
 
 const COMPLETED: CompletedRow[] = [
-  { id:"c1", date:"17/07/2026", quality:"CVD",  karigar:"Karigar 7",  issued:2.000, returned:0.200, orderNo:1505, jobDesc:"Necklace — solitaire pendant 18K" },
-  { id:"c2", date:"14/07/2026", quality:"2D",   karigar:"Karigar 12", issued:0.800, returned:0.050, orderNo:1498, jobDesc:"Earrings — drop 22K yellow gold"   },
-  { id:"c3", date:"11/07/2026", quality:"1D",   karigar:"Karigar 18", issued:1.400, returned:0.600, orderNo:1490, jobDesc:"Bracelet — plain gold with stones"  },
-  { id:"c4", date:"09/07/2026", quality:"CVD",  karigar:"Karigar 23", issued:3.000, returned:0.300, orderNo:1485, jobDesc:"Pendant set — oval CVD 18K"         },
+  { id:"c1", date:"2026-07-17", quality:"CVD",  karigar:"Karigar 7",  issued:2.000, returned:0.200, orderNo:1505, jobDesc:"Necklace — solitaire pendant 18K" },
+  { id:"c2", date:"2026-07-14", quality:"2D",   karigar:"Karigar 12", issued:0.800, returned:0.050, orderNo:1498, jobDesc:"Earrings — drop 22K yellow gold"   },
+  { id:"c3", date:"2026-07-11", quality:"1D",   karigar:"Karigar 18", issued:1.400, returned:0.600, orderNo:1490, jobDesc:"Bracelet — plain gold with stones"  },
+  { id:"c4", date:"2026-07-09", quality:"CVD",  karigar:"Karigar 23", issued:3.000, returned:0.300, orderNo:1485, jobDesc:"Pendant set — oval CVD 18K"         },
 ];
 
 const KARIGAR_LIST  = ["All Karigars","Karigar 7","Karigar 12","Karigar 15","Karigar 18","Karigar 23"];
@@ -320,7 +320,7 @@ export default function DiamondReturnWorkflow() {
                           <span className="text-[11px] text-muted-foreground">{pi.karigar}</span>
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate">{pi.jobDesc}</p>
-                        <p className="text-[10px] text-muted-foreground/70 mt-0.5">{pi.date}</p>
+                        <p className="text-[10px] text-muted-foreground/70 mt-0.5">{formatDate(pi.date)}</p>
                       </div>
 
                       {/* Weight */}
@@ -366,7 +366,7 @@ export default function DiamondReturnWorkflow() {
                 <tbody className="divide-y divide-border">
                   {REASSORTMENTS.map((r) => (
                     <tr key={r.id} className="hover:bg-muted/20 transition-colors">
-                      <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{r.date}</td>
+                      <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.date)}</td>
                       <td className="px-5 py-3.5">{qBadge(r.quality)}</td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-1.5">
@@ -438,7 +438,7 @@ export default function DiamondReturnWorkflow() {
                         <td className="px-5 py-3.5">
                           <span className="font-mono text-xs font-semibold text-foreground">#{row.orderNo}</span>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{row.date}</td>
+                        <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(row.date)}</td>
                         <td className="px-5 py-3.5">{qBadge(row.quality)}</td>
                         <td className="px-5 py-3.5 text-xs font-medium text-foreground">{row.karigar}</td>
                         <td className="px-5 py-3.5">
@@ -492,7 +492,7 @@ export default function DiamondReturnWorkflow() {
                         <td className="px-5 py-3.5">
                           <span className="font-mono text-xs font-semibold text-foreground">#{row.orderNo}</span>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{row.date}</td>
+                        <td className="px-5 py-3.5 text-xs text-muted-foreground whitespace-nowrap">{formatDate(row.date)}</td>
                         <td className="px-5 py-3.5">{qBadge(row.quality)}</td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">

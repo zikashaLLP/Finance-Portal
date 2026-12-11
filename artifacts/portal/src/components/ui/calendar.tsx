@@ -149,7 +149,7 @@ function Calendar({
           <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />
         ),
         MonthCaption: CustomMonthCaption,
-        Nav: () => null,
+        Nav: () => <></>,
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left")
             return <ChevronLeftIcon className={cn("size-4", className)} {...props} />;

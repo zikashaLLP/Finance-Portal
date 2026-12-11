@@ -34,7 +34,7 @@ const SETTINGS_SUB_ITEMS: SettingsSubItem[] = [
   { name: "Branch Management",   icon: Building2, path: "/settings/branches" },
   { name: "Team Management",    icon: UserCog,   path: "/settings/team"     },
   { name: "Karigar Management", icon: Hammer,    path: "/settings/karigar"  },
-  { name: "Jwellery Settings",  icon: Tag,       path: "/settings/general"  },
+  { name: "Jewellery Settings",  icon: Tag,       path: "/settings/general"  },
   { name: "Account Settings",   icon: Landmark,  path: "/settings/accounts" },
 ];
 

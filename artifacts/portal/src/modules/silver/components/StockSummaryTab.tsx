@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Layers, Gem } from "lucide-react";
@@ -60,7 +61,7 @@ function TransactionHistoryTable({ rows }: { rows: SilverTransaction[] }) {
                     key={row.id}
                     className={`border-b border-border last:border-0 hover:bg-muted/20 transition-colors ${i % 2 === 0 ? "" : "bg-muted/10"}`}
                   >
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted-foreground">{row.date}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-muted-foreground">{formatDate(row.date)}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${TYPE_BADGE[row.type]}`}>{row.type}</span>
                     </td>

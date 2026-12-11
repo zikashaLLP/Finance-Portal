@@ -3,36 +3,11 @@ import {
   ShoppingCart, Plus, Search, FileText, Download,
   Edit, Share2, Trash2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate, todayISO } from "@/lib/utils";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
 import Pagination from "@/shared/components/Pagination";
-import SaleModal, { type SaleFormValues, type SaleType } from "../components/SaleModal";
-
-type Sale = {
-  id: string;
-  billNo: string;
-  date: string;
-  customer: string;
-  type?: SaleType;
-  item?: string;
-  totalAmount: number;
-  payment: number;
-};
-
-const SALES: Sale[] = [
-  { id:"s1",  billNo:"D01/07/18",       date:"7/12/2026", customer:"HETAL DI",                          totalAmount:18540,     payment:0 },
-  { id:"s2",  billNo:"D01/07/23",       date:"7/12/2026", customer:"Mahak Mam",                         totalAmount:44863.71,  payment:0 },
-  { id:"s3",  billNo:"D01/07/21",       date:"7/11/2026", customer:"JIGNESH BHAI C/O DARSHANA DIDI",    totalAmount:141364.41, payment:0 },
-  { id:"s4",  billNo:"D01/07/20",       date:"7/11/2026", customer:"SUSHMA GUPTA BNI",                  totalAmount:24780.77,  payment:0 },
-  { id:"s5",  billNo:"SJ099/2026-27",   date:"7/11/2026", customer:"JIGNESH BHAI C/O DARSHANA DIDI",    totalAmount:24682.92,  payment:0 },
-  { id:"s6",  billNo:"D01/07/19",       date:"7/10/2026", customer:"VARSHA TESSI",                      totalAmount:52100.00,  payment:0 },
-  { id:"s7",  billNo:"D01/07/17",       date:"7/10/2026", customer:"RAMESH SHAH",                       totalAmount:33200.00,  payment:0 },
-  { id:"s8",  billNo:"D01/07/16",       date:"7/9/2026",  customer:"PRIYA MEHTA",                       totalAmount:87500.00,  payment:0 },
-  { id:"s9",  billNo:"D01/07/15",       date:"7/9/2026",  customer:"ANKIT C/F BHAVESH BHAI",            totalAmount:210000.00, payment:0 },
-  { id:"s10", billNo:"D01/07/14",       date:"7/8/2026",  customer:"DEEPA MAM",                         totalAmount:16400.00,  payment:0 },
-  { id:"s11", billNo:"SJ097/2026-27",   date:"7/8/2026",  customer:"BISMI (BHAVESH)",                   totalAmount:44250.00,  payment:0 },
-  { id:"s12", billNo:"D01/07/13",       date:"7/7/2026",  customer:"HEENA KHATRI",                      totalAmount:28900.00,  payment:0 },
-];
+import SaleModal, { type SaleFormValues } from "../components/SaleModal";
+import { mockSales as SALES, type Sale } from "../data/mockSales";
 
 
 const fmtINR = (n: number) =>
@@ -60,7 +35,7 @@ export default function SalesManagement() {
     setSales((current) => [{
       id: `s-${Date.now()}`,
       billNo: form.billNo,
-      date: new Intl.DateTimeFormat("en-GB").format(new Date()),
+      date: todayISO(),
       customer: form.customerName,
       type: form.saleType,
       item: form.stockItem || form.diamondQuality || form.comment || form.saleType,
@@ -138,7 +113,7 @@ export default function SalesManagement() {
                           <span className="text-sm font-semibold text-foreground tabular-nums">{sale.billNo}</span>
                         </td>
                         <td className="px-5 py-3.5">
-                          <span className="text-xs text-muted-foreground whitespace-nowrap">{sale.date}</span>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">{formatDate(sale.date)}</span>
                         </td>
                         <td className="px-5 py-3.5">
                           <span className="text-sm text-foreground font-medium">{sale.customer}</span>

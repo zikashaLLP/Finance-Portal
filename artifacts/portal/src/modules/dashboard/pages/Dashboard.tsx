@@ -7,16 +7,33 @@ import {
   ArrowDownLeft, ArrowUpRight,
   BarChart3,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
+import { mockSales } from "../../sales/data/mockSales";
+import { mockClients } from "../../settings/data/mockClients";
+import { mockPipelineJobs } from "../../karigar/data/mockPipeline";
+import { GOLD_STOCK, DIAMOND_STOCK } from "../../stock/data/mockStock";
+import { mockTransactions } from "../../transactions/data/mockTransactions";
 
-/* ── MOCK DATA ── */
-const PORTFOLIO_VALUE = "₹11,48,23,049.81";
+/* ── DATA (derived from module mock data) ── */
+const fmtINR = (n: number) =>
+  "₹" + new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+
+const ALL_STOCK       = [...GOLD_STOCK, ...DIAMOND_STOCK];
+const AVAILABLE_STOCK = ALL_STOCK.filter((i) => i.status === "available");
+
+/** Mock data has no "today", so the dashboard reports the most recent day with sales. */
+const LATEST_SALE_DATE = mockSales.reduce((max, s) => (s.date > max ? s.date : max), "");
+const LATEST_DAY_SALES = mockSales
+  .filter((s) => s.date === LATEST_SALE_DATE)
+  .reduce((sum, s) => sum + s.totalAmount, 0);
+
+const STOCK_VALUE = AVAILABLE_STOCK.reduce((sum, i) => sum + i.value, 0);
 
 const METRICS = [
-  { label: "Today's Sales",  value: "₹0.00",       icon: TrendingUp },
-  { label: "Active Clients", value: "625",          icon: Users      },
-  { label: "Pending Orders", value: "13",           icon: Clock      },
-  { label: "Stock Items",    value: "56,42,94,295", icon: Package    },
+  { label: `Sales · ${formatDate(LATEST_SALE_DATE)}`, value: fmtINR(LATEST_DAY_SALES), icon: TrendingUp },
+  { label: "Active Clients",  value: String(mockClients.filter((c) => c.status === "Active").length), icon: Users   },
+  { label: "Active Karigar Jobs", value: String(mockPipelineJobs.length),                         icon: Clock   },
+  { label: "Stock Items",     value: `${AVAILABLE_STOCK.length} / ${ALL_STOCK.length}`,            icon: Package },
 ];
 
 const QUICK_ACCESS = [
@@ -31,18 +48,21 @@ const QUICK_ACCESS = [
   { label: "REPORTS",   title: "Reports",           desc: "Business analytics",           icon: BarChart3,      path: "/reports"      },
 ];
 
-const RECENT_TXN = [
-  { id:"t1", name:"SANDWICH",                amount:-300,  date:"14/07/2026", type:"debit"  },
-  { id:"t2", name:"DONATION TO JIMIT BHAI",  amount:-3000, date:"14/07/2026", type:"debit"  },
-  { id:"t3", name:"VIKAS",                   amount:-300,  date:"14/07/2026", type:"debit"  },
-  { id:"t4", name:"ANISH DISHIT SIR & AUTO", amount:-400,  date:"14/07/2026", type:"debit"  },
-  { id:"t5", name:"VIKAS VARIYALI",          amount:-200,  date:"14/07/2026", type:"debit"  },
-];
+const RECENT_TXN = [...mockTransactions]
+  .sort((a, b) => b.dateTime.localeCompare(a.dateTime))
+  .slice(0, 6)
+  .map((t) => ({
+    id: t.id,
+    name: t.entity,
+    detail: t.description,
+    amount: t.amount,
+    date: t.dateTime.slice(0, 10),
+    type: t.type === "income" ? "credit" : "debit",
+  }));
 
 const fmtAmt = (n: number) =>
   new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:0 }).format(Math.abs(n));
 
-const today = new Date().toLocaleDateString("en-US", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
 
 /* ── QUICK ACCESS CARD ── */
 function QuickCard({ item, navigate }: { item: typeof QUICK_ACCESS[0]; navigate: (p: string) => void }) {
@@ -76,8 +96,8 @@ export default function Dashboard() {
       {/* ── HEADER ── */}
       <div className="px-8 pt-4 pb-4 border-b border-border shrink-0 flex items-center justify-end gap-4">
         <div className="text-right">
-          <p className="text-2xl font-bold text-foreground tabular-nums tracking-tight">{PORTFOLIO_VALUE}</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider">Total Portfolio Value</p>
+          <p className="text-2xl font-bold text-foreground tabular-nums tracking-tight">{fmtINR(STOCK_VALUE)}</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider">Available Stock Value</p>
         </div>
       </div>
 
@@ -136,7 +156,7 @@ export default function Dashboard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-foreground truncate">{txn.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{txn.date}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{formatDate(txn.date)} · {txn.detail}</p>
                   </div>
                   <span className={cn(
                     "text-sm font-bold tabular-nums shrink-0",

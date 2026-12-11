@@ -5,6 +5,8 @@ export interface JewelleryCategory {
   code: string;
   description: string;
   status: "Active" | "Inactive";
+  created_at?: string;
+  updated_at?: string;
 }
 
 export const mockJewelleryCategories: JewelleryCategory[] = [
@@ -20,6 +22,8 @@ export interface JewelleryTypeItem {
   category_id: string;
   description: string;
   status: "Active" | "Inactive";
+  created_at?: string;
+  updated_at?: string;
 }
 
 export const mockJewelleryTypes: JewelleryTypeItem[] = [

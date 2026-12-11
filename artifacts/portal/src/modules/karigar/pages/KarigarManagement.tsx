@@ -147,7 +147,7 @@ function CompleteJobModal({ job, onClose, onConfirm }: {
 /* ══════════════════════════════════════════════
    STAGE CONFIG
 ══════════════════════════════════════════════ */
-const STAGE_META: Record<PipelineStatus, {
+const STAGE_META: Record<WorkflowStage, {
   label: string;
   dot: string;
   badgeCls: string;
