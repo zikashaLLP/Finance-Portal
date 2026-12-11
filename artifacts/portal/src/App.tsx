@@ -1,12 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AppRouter from "./app/router/AppRouter";
+import { Toaster } from "./components/ui/sonner";
+import { GoldStoreProvider } from "./modules/gold/store/GoldStore";
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AppRouter />
+      {/* Gold data is app-wide: the live rate sits in the header on every page */}
+      <GoldStoreProvider>
+        <AppRouter />
+      </GoldStoreProvider>
+      <Toaster position="top-right" richColors closeButton />
     </QueryClientProvider>
   );
 }

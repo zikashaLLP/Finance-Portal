@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import NotificationBell from "./NotificationBell";
+import { HeaderGoldRates } from "@/modules/gold/components/HeaderGoldRates";
 
 const ROUTE_META: { match: (p: string) => boolean; title: string; subtitle: string }[] = [
   { match: (p) => p.startsWith("/dashboard"),         title: "Dashboard",          subtitle: "Overview"                        },
@@ -19,7 +20,7 @@ const ROUTE_META: { match: (p: string) => boolean; title: string; subtitle: stri
   { match: (p) => p.startsWith("/settings/vendors"),  title: "Vendor Management",  subtitle: "Manage vendor accounts"          },
   { match: (p) => p.startsWith("/settings/branches"), title: "Branch Management",  subtitle: "Manage store branches"           },
   { match: (p) => p.startsWith("/settings/karigar"),  title: "Karigar Management", subtitle: "Karigar types & rates"           },
-  { match: (p) => p.startsWith("/settings/general"),  title: "Jwellery Settings",  subtitle: "App preferences & configuration" },
+  { match: (p) => p.startsWith("/settings/general"),  title: "Jewellery Settings",  subtitle: "App preferences & configuration" },
   { match: (p) => p.startsWith("/settings/team"),     title: "Team Management",    subtitle: "Roles, users & permissions"      },
   { match: (p) => p.startsWith("/settings/accounts"), title: "Account Settings",   subtitle: "Cash & bank accounts"            },
   { match: (p) => p.startsWith("/settings"),          title: "Settings",           subtitle: "App configuration"               },
@@ -69,6 +70,7 @@ export default function Topbar({ isExpanded, onToggle }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-3">
+        <HeaderGoldRates />
         <NotificationBell />
       </div>
     </header>
