@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { SettingsTable, type ColumnDef } from "../components/SettingsTable";
-import { RoleModal } from "../components/RoleModal";
+import { FixedList } from "../components/FixedList";
 import { UserModal } from "../components/UserModal";
-import { RoleViewModal } from "../components/RoleViewModal";
 import { UserViewModal } from "../components/UserViewModal";
-import { mockRoles, mockUsers, type Role, type User } from "../data/mockTeamSettings";
+import { mockRoles, mockUsers, type User } from "../data/mockTeamSettings";
 import { mockBranches } from "../data/mockBranches";
 
 function StatusBadge({ status }: { status: string }) {
@@ -38,40 +37,11 @@ const TEAM_SUB_TABS: { id: TeamSubTab; label: string }[] = [
 
 export default function TeamPage() {
   const [sub, setSub]                 = useState<TeamSubTab>("roles");
-  const [roles, setRoles]             = useState<Role[]>(mockRoles);
   const [users, setUsers]             = useState<User[]>(mockUsers);
   const [branches]                    = useState(mockBranches);
-  const [roleOpen, setRoleOpen]       = useState(false);
-  const [editingRole, setEditingRole] = useState<Role | null>(null);
-  const [viewingRole, setViewingRole] = useState<Role | null>(null);
   const [userOpen, setUserOpen]       = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [viewingUser, setViewingUser] = useState<User | null>(null);
-
-  function fmtDate(s: string) {
-    if (!s) return "—";
-    return new Date(s).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-  }
-
-  const roleCols: ColumnDef<Role>[] = [
-    { key: "role_name", label: "Role Name", render: (r) => (
-      <span className={cn(
-        "inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold",
-        ROLE_COLORS[r.role_name] ?? "bg-muted text-foreground border border-border"
-      )}>
-        {r.role_name}
-      </span>
-    )},
-    { key: "description", label: "Description", render: (r) => (
-      <span className="text-muted-foreground text-xs">{r.description || "—"}</span>
-    )},
-    { key: "created_at", label: "Created", render: (r) => (
-      <span className="text-muted-foreground text-xs">{fmtDate(r.created_at)}</span>
-    )},
-    { key: "updated_at", label: "Updated", render: (r) => (
-      <span className="text-muted-foreground text-xs">{fmtDate(r.updated_at)}</span>
-    )},
-  ];
 
   const userCols: ColumnDef<User>[] = [
     { key: "full_name", label: "Name", render: (r) => (
@@ -92,7 +62,7 @@ export default function TeamPage() {
       <span className="text-muted-foreground text-xs">{r.email || "—"}</span>
     )},
     { key: "role_id", label: "Role", render: (r) => {
-      const role = roles.find((ro) => ro.id === r.role_id);
+      const role = mockRoles.find((ro) => ro.id === r.role_id);
       const name = role?.role_name ?? "—";
       return (
         <span className={cn(
@@ -109,19 +79,6 @@ export default function TeamPage() {
     }},
     { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> },
   ];
-
-  type RoleFormData = Omit<Role, "id" | "created_at" | "updated_at">;
-  function handleRoleSave(form: RoleFormData) {
-    const now = new Date().toISOString();
-    if (editingRole) {
-      setRoles((prev) => prev.map((r) => r.id === editingRole.id
-        ? { ...form, id: editingRole.id, created_at: editingRole.created_at, updated_at: now }
-        : r));
-    } else {
-      setRoles((prev) => [...prev, { ...form, id: crypto.randomUUID(), created_at: now, updated_at: now }]);
-    }
-    setRoleOpen(false); setEditingRole(null);
-  }
 
   type UserFormData = Omit<User, "id" | "last_login" | "created_at" | "updated_at">;
   function handleUserSave(form: UserFormData) {
@@ -159,30 +116,17 @@ export default function TeamPage() {
       </div>
 
       <div className="px-6 py-6">
+        {/* The four roles are fixed, so this is a plain list */}
         {sub === "roles" && (
-          <>
-            <SettingsTable
-              data={roles}
-              columns={roleCols}
-              searchKeys={["role_name", "description"]}
-              addLabel="Add Role"
-              onAdd={() => { setEditingRole(null); setRoleOpen(true); }}
-              onEdit={(r) => { setEditingRole(r); setRoleOpen(true); }}
-              onDelete={(id) => setRoles((prev) => prev.filter((r) => r.id !== id))}
-              onView={(r) => setViewingRole(r)}
-            />
-            <RoleModal
-              open={roleOpen}
-              onClose={() => { setRoleOpen(false); setEditingRole(null); }}
-              onSave={handleRoleSave}
-              initial={editingRole}
-            />
-            <RoleViewModal
-              open={viewingRole !== null}
-              onClose={() => setViewingRole(null)}
-              role={viewingRole}
-            />
-          </>
+          <FixedList
+            rows={mockRoles}
+            columns={[
+              { label: "Role Name", className: "w-48", render: (r) => (
+                <span className={cn("inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold", ROLE_COLORS[r.role_name])}>{r.role_name}</span>
+              )},
+              { label: "Description", render: (r) => <span className="text-xs text-muted-foreground">{r.description}</span> },
+            ]}
+          />
         )}
 
         {sub === "users" && (
@@ -202,14 +146,14 @@ export default function TeamPage() {
               onClose={() => { setUserOpen(false); setEditingUser(null); }}
               onSave={handleUserSave}
               initial={editingUser}
-              roles={roles}
+              roles={mockRoles}
               branches={branches}
             />
             <UserViewModal
               open={viewingUser !== null}
               onClose={() => setViewingUser(null)}
               user={viewingUser}
-              roles={roles}
+              roles={mockRoles}
               branches={branches}
             />
           </>

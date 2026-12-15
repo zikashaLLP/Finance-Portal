@@ -2,8 +2,6 @@ export interface Role {
   id: string;
   role_name: string;
   description: string;
-  created_at: string;
-  updated_at: string;
 }
 
 export type UserStatus = "Active" | "Deactive";
@@ -23,34 +21,27 @@ export interface User {
   updated_at: string;
 }
 
+/** Fixed roles: they can't be added, edited or deleted in the app. */
 export const mockRoles: Role[] = [
   {
     id: "r1",
     role_name: "Admin",
     description: "Full system access — manage users, settings, and all modules",
-    created_at: "2022-01-01T09:00:00Z",
-    updated_at: "2024-05-10T11:00:00Z",
   },
   {
     id: "r2",
     role_name: "Accounts",
     description: "Finance and bookkeeping — transactions, gold rates, ledger, reports",
-    created_at: "2022-01-01T09:00:00Z",
-    updated_at: "2024-03-15T10:00:00Z",
   },
   {
     id: "r3",
     role_name: "Sales",
     description: "Sales and client management — sales orders, clients, purchase",
-    created_at: "2022-01-01T09:00:00Z",
-    updated_at: "2024-04-20T09:00:00Z",
   },
   {
     id: "r4",
     role_name: "Staff",
     description: "General staff access — karigar, stock, basic operations",
-    created_at: "2022-01-01T09:00:00Z",
-    updated_at: "2024-06-01T08:00:00Z",
   },
 ];
 
