@@ -22,15 +22,21 @@ import {
   Tag,
   UserCog,
   Landmark,
+  Flame,
+  Coins,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 type NavItem = { name: string; icon: React.ElementType; path: string };
 
-type SettingsSubItem = { name: string; icon: React.ElementType; path: string };
+const GOLD_SUB_ITEMS: NavItem[] = [
+  { name: "Pure Gold",  icon: Gem,   path: "/gold/pure"  },
+  { name: "Old Gold",   icon: Flame, path: "/gold/old"   },
+  { name: "Gold Coins", icon: Coins, path: "/gold/coins" },
+];
 
-const SETTINGS_SUB_ITEMS: SettingsSubItem[] = [
+const SETTINGS_SUB_ITEMS: NavItem[] = [
   { name: "Branch Management",   icon: Building2, path: "/settings/branches" },
   { name: "Team Management",    icon: UserCog,   path: "/settings/team"     },
   { name: "Karigar Management", icon: Hammer,    path: "/settings/karigar"  },
@@ -39,8 +45,6 @@ const SETTINGS_SUB_ITEMS: SettingsSubItem[] = [
 ];
 
 const NAV_ITEMS: NavItem[] = [
-  { name: "Dashboard",           icon: LayoutDashboard, path: "/dashboard" },
-  { name: "Gold Management",     icon: Gem,             path: "/gold"      },
   { name: "Silver Management",   icon: Medal,           path: "/silver"    },
   { name: "Diamond Management",  icon: Diamond,         path: "/diamond"   },
   { name: "Stock Management",    icon: Package,         path: "/stock"     },
@@ -53,6 +57,93 @@ const NAV_ITEMS: NavItem[] = [
   { name: "Vendor Management",   icon: Truck,           path: "/settings/vendors"  },
 ];
 
+const testId = (name: string) => `nav-${name.toLowerCase().replace(/\s+/g, "-")}`;
+
+interface RowProps { location: string; isExpanded: boolean; labelCls: string }
+
+function NavLink({ item, location, isExpanded, labelCls }: RowProps & { item: NavItem }) {
+  const isActive = location.startsWith(item.path);
+  const Icon = item.icon;
+  return (
+    <Link href={item.path} className="block w-full">
+      <div
+        data-testid={testId(item.name)}
+        className={cn(
+          "flex items-center px-3 py-2 rounded-lg transition-colors",
+          isExpanded ? "justify-start" : "justify-center",
+          isActive
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+            : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+        )}
+      >
+        <Icon className={cn("h-4 w-4 shrink-0", isActive && "stroke-[2.5px]")} />
+        <span className={labelCls}>{item.name}</span>
+        {isExpanded && isActive && (
+          <ChevronRight className="h-3 w-3 text-muted-foreground ml-auto shrink-0" />
+        )}
+      </div>
+    </Link>
+  );
+}
+
+/** Expandable menu entry with sub-pages (Gold Management, Settings). */
+function NavGroup({ name, icon: Icon, root, items, location, isExpanded, labelCls }: RowProps & {
+  name: string; icon: React.ElementType; root: string; items: NavItem[];
+}) {
+  const isInside = location.startsWith(root);
+  const [open, setOpen] = useState(isInside);
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        data-testid={testId(name)}
+        className={cn(
+          "w-full flex items-center px-3 py-2 rounded-lg transition-colors",
+          isExpanded ? "justify-start" : "justify-center",
+          isInside
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+            : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+        )}
+      >
+        <Icon className={cn("h-4 w-4 shrink-0", isInside && "stroke-[2.5px]")} />
+        <span className={labelCls}>{name}</span>
+        {isExpanded && (
+          <span className="ml-auto shrink-0">
+            {open
+              ? <ChevronDown className="h-3 w-3 text-muted-foreground" />
+              : <ChevronRight className="h-3 w-3 text-muted-foreground" />}
+          </span>
+        )}
+      </button>
+      {open && isExpanded && (
+        <div className="mt-0.5 space-y-0.5 pl-3">
+          {items.map((sub) => {
+            const isSubActive = location === sub.path || location.startsWith(sub.path + "/");
+            const SubIcon = sub.icon;
+            return (
+              <Link key={sub.path} href={sub.path} className="block w-full">
+                <div
+                  data-testid={testId(sub.name)}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-[13px]",
+                    isSubActive
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                      : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+                  )}
+                >
+                  <SubIcon className={cn("h-3.5 w-3.5 shrink-0", isSubActive && "stroke-[2.5px]")} />
+                  <span className="whitespace-nowrap overflow-hidden">{sub.name}</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface SidebarProps {
   isPinned: boolean;
   forceCollapsed: boolean;
@@ -62,9 +153,6 @@ interface SidebarProps {
 export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: SidebarProps) {
   const [location]  = useLocation();
   const [isHovered, setIsHovered] = useState(false);
-
-  const isInSettings = location.startsWith("/settings");
-  const [settingsOpen, setSettingsOpen] = useState(isInSettings);
 
   const isExpanded = !forceCollapsed && (isPinned || isHovered);
 
@@ -81,6 +169,8 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
     "text-sm whitespace-nowrap overflow-hidden transition-all duration-300",
     isExpanded ? "opacity-100 max-w-[160px] ml-3" : "opacity-0 max-w-0 ml-0",
   );
+
+  const row = { location, isExpanded, labelCls };
 
   return (
     <aside
@@ -117,83 +207,10 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
         }}
       >
         <nav className="space-y-0.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = location.startsWith(item.path);
-            const Icon = item.icon;
-            return (
-              <Link key={item.name} href={item.path} className="block w-full">
-                <div
-                  data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, "-")}`}
-                  className={cn(
-                    "flex items-center px-3 py-2 rounded-lg transition-colors",
-                    isExpanded ? "justify-start" : "justify-center",
-                    isActive
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
-                  )}
-                >
-                  <Icon className={cn("h-4 w-4 shrink-0", isActive && "stroke-[2.5px]")} />
-                  <span className={labelCls}>{item.name}</span>
-                  {isExpanded && isActive && (
-                    <ChevronRight className="h-3 w-3 text-muted-foreground ml-auto shrink-0" />
-                  )}
-                </div>
-              </Link>
-            );
-          })}
-
-          {/* Settings expandable group */}
-          <div>
-            {/* Settings group header */}
-            <button
-              onClick={() => setSettingsOpen((v) => !v)}
-              data-testid="nav-settings"
-              className={cn(
-                "w-full flex items-center px-3 py-2 rounded-lg transition-colors",
-                isExpanded ? "justify-start" : "justify-center",
-                isInSettings
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
-              )}
-            >
-              <Settings className={cn("h-4 w-4 shrink-0", isInSettings && "stroke-[2.5px]")} />
-              <span className={labelCls}>Settings</span>
-              {isExpanded && (
-                <span className="ml-auto shrink-0">
-                  {settingsOpen
-                    ? <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                    : <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                  }
-                </span>
-              )}
-            </button>
-
-            {/* Sub-items */}
-            {settingsOpen && isExpanded && (
-              <div className="mt-0.5 space-y-0.5 pl-3">
-                {SETTINGS_SUB_ITEMS.map((sub) => {
-                  const isSubActive = location === sub.path || location.startsWith(sub.path + "/");
-                  const SubIcon = sub.icon;
-                  return (
-                    <Link key={sub.path} href={sub.path} className="block w-full">
-                      <div
-                        data-testid={`nav-${sub.name.toLowerCase().replace(/\s+/g, "-")}`}
-                        className={cn(
-                          "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-[13px]",
-                          isSubActive
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                            : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
-                        )}
-                      >
-                        <SubIcon className={cn("h-3.5 w-3.5 shrink-0", isSubActive && "stroke-[2.5px]")} />
-                        <span className="whitespace-nowrap overflow-hidden">{sub.name}</span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <NavLink item={{ name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" }} {...row} />
+          <NavGroup name="Gold Management" icon={Gem} root="/gold" items={GOLD_SUB_ITEMS} {...row} />
+          {NAV_ITEMS.map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Settings" icon={Settings} root="/settings" items={SETTINGS_SUB_ITEMS} {...row} />
         </nav>
       </div>
 

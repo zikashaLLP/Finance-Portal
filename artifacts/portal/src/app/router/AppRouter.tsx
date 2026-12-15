@@ -1,7 +1,9 @@
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import MainLayout from "../layouts/MainLayout";
 import Transactions from "../../modules/transactions/pages/Transactions";
-import GoldManagement from "../../modules/gold/pages/GoldManagement";
+import PureGoldPage from "../../modules/gold/pages/PureGoldPage";
+import OldGoldPage from "../../modules/gold/pages/OldGoldPage";
+import GoldCoinsPage from "../../modules/gold/pages/GoldCoinsPage";
 import SilverManagement from "../../modules/silver/pages/SilverManagement";
 import KarigarManagement from "../../modules/karigar/pages/KarigarManagement";
 import StockManagement from "../../modules/stock/pages/StockManagement";
@@ -43,8 +45,24 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/gold">
+          <Redirect to="/gold/pure" />
+        </Route>
+
+        <Route path="/gold/pure">
           <MainLayout>
-            <GoldManagement />
+            <PureGoldPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/gold/old">
+          <MainLayout>
+            <OldGoldPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/gold/coins">
+          <MainLayout>
+            <GoldCoinsPage />
           </MainLayout>
         </Route>
 

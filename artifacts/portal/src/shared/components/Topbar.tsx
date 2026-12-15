@@ -5,6 +5,9 @@ import { HeaderGoldRates } from "@/modules/gold/components/HeaderGoldRates";
 
 const ROUTE_META: { match: (p: string) => boolean; title: string; subtitle: string }[] = [
   { match: (p) => p.startsWith("/dashboard"),         title: "Dashboard",          subtitle: "Overview"                        },
+  { match: (p) => p.startsWith("/gold/pure"),         title: "Pure Gold",          subtitle: "Purchase, sell & issue pure gold" },
+  { match: (p) => p.startsWith("/gold/old"),          title: "Old Gold",           subtitle: "Purchase, melt, sell & issue old gold" },
+  { match: (p) => p.startsWith("/gold/coins"),        title: "Gold Coins",         subtitle: "Purchase, sell & issue coins"    },
   { match: (p) => p.startsWith("/gold"),              title: "Gold Management",    subtitle: "Gold inventory & purity"         },
   { match: (p) => p.startsWith("/silver"),            title: "Silver Management",  subtitle: "Silver stock & transactions"     },
   { match: (p) => p.startsWith("/diamond"),           title: "Diamond Management", subtitle: "Quality tracking & orders"       },
