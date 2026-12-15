@@ -6,8 +6,6 @@ import { mockClients } from "../../settings/data/mockClients";
 import {
   mockDiamondQualities,
   mockGoldPurity,
-  mockGoldTypes,
-  mockJewelleryCategories,
   mockJewelleryTypes,
 } from "../../settings/data/mockGeneralMasters";
 import { DIAMOND_STOCK, GOLD_STOCK } from "../../stock/data/mockStock";
@@ -20,7 +18,6 @@ export interface SaleFormValues {
   customerName: string;
   saleType: SaleType;
   stockItem: string;
-  goldType: string;
   goldPurity: string;
   jewelleryType: string;
   diamondQuality: string;
@@ -45,7 +42,6 @@ type FormState = {
   customerId: string;
   saleType: SaleType;
   stockItem: string;
-  goldType: string;
   goldPurity: string;
   jewelleryType: string;
   diamondQuality: string;
@@ -63,7 +59,6 @@ const EMPTY_FORM: FormState = {
   customerId: "",
   saleType: "Gold Jewellery",
   stockItem: "",
-  goldType: "",
   goldPurity: "",
   jewelleryType: "",
   diamondQuality: "",
@@ -83,7 +78,6 @@ const READONLY_CLASS = "w-full h-9 px-3 rounded-lg border border-border bg-muted
 const NONE_VALUE = "__none__";
 
 const activeClients = mockClients.filter((client) => client.status === "Active");
-const activeGoldTypes = mockGoldTypes.filter((item) => item.status === "Active");
 const activeGoldPurity = mockGoldPurity.filter((item) => item.status === "Active");
 const activeDiamondQualities = mockDiamondQualities.filter((item) => item.status === "Active");
 
@@ -129,10 +123,9 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
   const gstAmount = useMemo(() => num(form.salePrice) * num(form.gstPercentage) / 100, [form.salePrice, form.gstPercentage]);
   const stockOptions = isGoldSale ? GOLD_STOCK.filter((item) => item.status === "available") : DIAMOND_STOCK.filter((item) => item.status === "available");
 
-  const goldCategoryId = mockJewelleryCategories.find((category) => category.name === "Gold Jewellery")?.id;
-  const diamondCategoryId = mockJewelleryCategories.find((category) => category.name === "Diamond Jewellery")?.id;
+  /* jc1 / jc2: the fixed Gold and Diamond categories in Settings */
   const jewelleryTypes = mockJewelleryTypes.filter((item) => (
-    item.status === "Active" && item.category_id === (isGoldSale ? goldCategoryId : diamondCategoryId)
+    item.status === "Active" && item.category_id === (isGoldSale ? "jc1" : "jc2")
   ));
 
   function setField<K extends keyof FormState>(field: K, value: FormState[K]) {
@@ -150,7 +143,6 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
       ...current,
       saleType: value,
       stockItem: "",
-      goldType: "",
       goldPurity: "",
       jewelleryType: "",
       diamondQuality: "",
@@ -165,7 +157,6 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
     if (!form.billNo.trim()) next.billNo = "Bill number is required.";
     if (!form.saleType) next.saleType = "Select a sale type.";
     if (isInventorySale && !form.stockItem) next.stockItem = "Select an available stock item.";
-    if (isGoldSale && !form.goldType) next.goldType = "Select a gold type.";
     if (isGoldSale && !form.goldPurity) next.goldPurity = "Select gold purity.";
     if (isDiamondSale && !form.diamondQuality) next.diamondQuality = "Select diamond quality.";
     if (form.saleType === "Loose Diamonds" && num(form.diamondCarats) <= 0) next.diamondCarats = "Enter diamond weight.";
@@ -185,7 +176,6 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
       customerName: customer?.name ?? "Walk-in Customer",
       saleType: form.saleType,
       stockItem: form.stockItem,
-      goldType: form.goldType,
       goldPurity: form.goldPurity,
       jewelleryType: form.jewelleryType,
       diamondQuality: form.diamondQuality,
@@ -279,16 +269,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
           {(isGoldSale || form.saleType === "Diamond Jewellery") && (
             <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
               <SectionHeading>Gold specifications</SectionHeading>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <Field label="Gold Type" error={errors.goldType}>
-                  <Select value={form.goldType || NONE_VALUE} onValueChange={(value) => setField("goldType", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background"><SelectValue placeholder="Select type" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={NONE_VALUE}>Select type</SelectItem>
-                      {activeGoldTypes.map((item) => <SelectItem key={item.id} value={item.type_name}>{item.type_name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </Field>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Gold Purity" error={errors.goldPurity}>
                   <Select value={form.goldPurity || NONE_VALUE} onValueChange={(value) => setField("goldPurity", value === NONE_VALUE ? "" : value)}>
                     <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background"><SelectValue placeholder="Select purity" /></SelectTrigger>

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import {
   mockGoldOpenings,
   mockDiamondOpenings,
-  mockGoldTypes,
+  mockGoldPurity,
   mockDiamondQualities,
   type GoldOpeningItem,
   type DiamondOpeningItem,
@@ -67,7 +67,7 @@ function GoldOpeningTable() {
     closeModal();
   }
 
-  const goldType   = (id: string) => mockGoldTypes.find((g) => g.id === id);
+  const purityOf   = (id: string) => mockGoldPurity.find((g) => g.id === id);
   const setCount   = rows.filter((r) => r.opening_set).length;
   const totalStock = rows.reduce((s, r) => s + (r.opening_set ? r.opening_stock_g : 0), 0);
 
@@ -83,51 +83,39 @@ function GoldOpeningTable() {
 
       <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
         {/* Table header */}
-        <div className="grid grid-cols-[2fr_1fr_1.5fr_1.5fr_1fr_auto] items-center gap-4 px-4 py-3 border-b border-border bg-muted/40">
-          {["Gold Type", "Purity Type", "Opening Stock", "Set Date", "Status", "Action"].map((h) => (
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,1fr)_88px] items-center gap-4 px-4 py-3 border-b border-border bg-muted/40">
+          {["Gold Purity", "Purity %", "Opening Stock", "Set Date", "Status", "Action"].map((h) => (
             <span key={h} className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{h}</span>
           ))}
         </div>
 
         {rows.map((row, i) => {
-          const gt = goldType(row.gold_type_id);
-          if (!gt) return null;
-          const isPure = gt.purity_type === "Pure";
+          const gp = purityOf(row.gold_purity_id);
+          if (!gp) return null;
 
           return (
             <div
               key={row.id}
               className={cn(
-                "grid grid-cols-[2fr_1fr_1.5fr_1.5fr_1fr_auto] items-center gap-4 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/20 transition-colors",
+                "grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,1fr)_88px] items-center gap-4 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/20 transition-colors",
                 i % 2 !== 0 && "bg-muted/10",
               )}
             >
-              {/* Gold Type */}
+              {/* Gold purity */}
               <div>
-                <p className="text-sm font-semibold text-foreground">{gt.type_name}</p>
-                <p className="text-[11px] text-muted-foreground">
-                  {gt.gold_purity_ids.length} purity grade{gt.gold_purity_ids.length > 1 ? "s" : ""}
-                </p>
+                <p className="text-sm font-semibold text-foreground">{gp.karat}</p>
+                <p className="text-[11px] text-muted-foreground">{gp.description}</p>
               </div>
 
-              {/* Purity Type badge */}
-              <span className={cn(
-                "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border w-fit",
-                isPure
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-slate-100 text-slate-600 border-slate-200",
-              )}>
-                {gt.purity_type}
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border w-fit bg-amber-50 text-amber-700 border-amber-200">
+                {gp.purity.toFixed(1)}%
               </span>
 
               {/* Opening Stock */}
               {row.opening_set ? (
-                <div className="flex items-center gap-1.5">
-                  <Lock className="h-3 w-3 text-muted-foreground shrink-0" />
-                  <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                     {fmtGrams(row.opening_stock_g)}
                   </span>
-                </div>
               ) : (
                 <span className="text-sm text-muted-foreground">—</span>
               )}
@@ -159,7 +147,7 @@ function GoldOpeningTable() {
                   Set Stock
                 </button>
               ) : (
-                <span className="h-7 w-7 flex items-center justify-center text-muted-foreground/40">
+                <span title="Already set, can't be changed" className="h-7 w-fit flex items-center text-muted-foreground/60">
                   <Lock className="h-3.5 w-3.5" />
                 </span>
               )}
@@ -170,19 +158,16 @@ function GoldOpeningTable() {
 
       {/* Modal */}
       {target && (() => {
-        const gt = goldType(target.gold_type_id)!;
+        const gp = purityOf(target.gold_purity_id)!;
         return (
           <OpeningStockModal
             open={modalOpen}
             onClose={closeModal}
             onSave={handleSave}
             kind="gold"
-            entityName={gt.type_name}
-            badgeLabel={gt.purity_type}
-            badgeCls={gt.purity_type === "Pure"
-              ? "bg-amber-50 text-amber-700 border-amber-200"
-              : "bg-slate-100 text-slate-600 border-slate-200"
-            }
+            entityName={`${gp.karat} Gold`}
+            badgeLabel={`${gp.purity.toFixed(1)}%`}
+            badgeCls="bg-amber-50 text-amber-700 border-amber-200"
           />
         );
       })()}
@@ -231,7 +216,7 @@ function DiamondOpeningTable() {
 
       <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
         {/* Table header */}
-        <div className="grid grid-cols-[1.5fr_1fr_1fr_1.5fr_1.5fr_1fr_auto] items-center gap-4 px-4 py-3 border-b border-border bg-muted/40">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.25fr)_minmax(0,1.25fr)_minmax(0,1fr)_88px] items-center gap-4 px-4 py-3 border-b border-border bg-muted/40">
           {["Quality", "Type", "Description", "Opening Stock", "Set Date", "Status", "Action"].map((h) => (
             <span key={h} className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{h}</span>
           ))}
@@ -245,7 +230,7 @@ function DiamondOpeningTable() {
             <div
               key={row.id}
               className={cn(
-                "grid grid-cols-[1.5fr_1fr_1fr_1.5fr_1.5fr_1fr_auto] items-center gap-4 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/20 transition-colors",
+                "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.25fr)_minmax(0,1.25fr)_minmax(0,1fr)_88px] items-center gap-4 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/20 transition-colors",
                 i % 2 !== 0 && "bg-muted/10",
               )}
             >
@@ -262,12 +247,9 @@ function DiamondOpeningTable() {
 
               {/* Opening Stock */}
               {row.opening_set ? (
-                <div className="flex items-center gap-1.5">
-                  <Lock className="h-3 w-3 text-muted-foreground shrink-0" />
-                  <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                     {fmtCt(row.opening_stock_ct)}
                   </span>
-                </div>
               ) : (
                 <span className="text-sm text-muted-foreground">—</span>
               )}
@@ -299,7 +281,7 @@ function DiamondOpeningTable() {
                   Set Stock
                 </button>
               ) : (
-                <span className="h-7 w-7 flex items-center justify-center text-muted-foreground/40">
+                <span title="Already set, can't be changed" className="h-7 w-fit flex items-center text-muted-foreground/60">
                   <Lock className="h-3.5 w-3.5" />
                 </span>
               )}

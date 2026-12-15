@@ -1,35 +1,29 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { SettingsTable, type ColumnDef } from "../components/SettingsTable";
-import { GeneralMasterModal } from "../components/GeneralMasterModal";
+import { FixedList } from "../components/FixedList";
 import { JewelleryTypeModal } from "../components/JewelleryTypeModal";
 import { GoldPurityModal } from "../components/GoldPurityModal";
 import { DiamondFilterModal } from "../components/DiamondFilterModal";
 import { DiamondQualityModal } from "../components/DiamondQualityModal";
-import { GoldTypeModal } from "../components/GoldTypeModal";
 import { OpeningsSection } from "../components/OpeningsSection";
 import {
-  CategoryViewModal,
   JewelleryTypeViewModal,
   GoldPurityViewModal,
-  GoldTypeViewModal,
   DiamondFilterViewModal,
   DiamondQualityViewModal,
 } from "../components/GeneralViewModals";
 import {
-  mockJewelleryCategories,
+  JEWELLERY_CATEGORIES,
   mockJewelleryTypes,
   mockGoldPurity,
   mockDiamondFilters,
   mockDiamondQualities,
-  mockGoldTypes,
   type JewelleryCategory,
   type JewelleryTypeItem,
   type GoldPurityItem,
-  type GoldTypeItem,
   type DiamondFilterItem,
   type DiamondQualityItem,
-  type GeneralMasterItem,
 } from "../data/mockGeneralMasters";
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -52,64 +46,11 @@ type GeneralSubTab = "categories" | "types" | "purity" | "diamond" | "quality" |
 const GENERAL_SUB_TABS: { id: GeneralSubTab; label: string }[] = [
   { id: "categories", label: "Jewellery Categories" },
   { id: "types",      label: "Jewellery Types"      },
-  { id: "purity",     label: "Gold Purity & Types"  },
+  { id: "purity",     label: "Gold Purity"          },
   { id: "diamond",    label: "Diamond Filters"      },
   { id: "quality",    label: "Diamond Quality"      },
   { id: "openings",   label: "Openings"             },
 ];
-
-// ── Generic sub-table (purity / diamond / categories) ─────────────────────────
-interface GeneralSubTableProps {
-  initialData: GeneralMasterItem[] | JewelleryCategory[];
-  entityLabel: string;
-  headerBg?: string;
-  iconBg?: string;
-}
-
-function GeneralSubTable({ initialData, entityLabel, headerBg, iconBg }: GeneralSubTableProps) {
-  const [data, setData]       = useState<GeneralMasterItem[]>(initialData as GeneralMasterItem[]);
-  const [open, setOpen]       = useState(false);
-  const [editing, setEditing] = useState<GeneralMasterItem | null>(null);
-
-  const cols: ColumnDef<GeneralMasterItem>[] = [
-    { key: "code",        label: "Code",        render: (r) => <span className="font-mono text-xs text-muted-foreground">{r.code || "—"}</span> },
-    { key: "name",        label: "Name",        render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
-    { key: "description", label: "Description", render: (r) => <span className="text-muted-foreground text-xs">{r.description || "—"}</span> },
-    { key: "status",      label: "Status",      render: (r) => <StatusBadge status={r.status} /> },
-  ];
-
-  function handleSave(form: Omit<GeneralMasterItem, "id">) {
-    if (editing) {
-      setData((prev) => prev.map((g) => g.id === editing.id ? { ...form, id: editing.id } : g));
-    } else {
-      setData((prev) => [...prev, { ...form, id: crypto.randomUUID() }]);
-    }
-    setOpen(false); setEditing(null);
-  }
-
-  return (
-    <>
-      <SettingsTable
-        data={data}
-        columns={cols}
-        searchKeys={["name", "code"]}
-        addLabel={`Add ${entityLabel}`}
-        onAdd={() => { setEditing(null); setOpen(true); }}
-        onEdit={(r) => { setEditing(r); setOpen(true); }}
-        onDelete={(id) => setData((prev) => prev.filter((g) => g.id !== id))}
-      />
-      <GeneralMasterModal
-        open={open}
-        onClose={() => { setOpen(false); setEditing(null); }}
-        onSave={handleSave}
-        initial={editing}
-        entityLabel={entityLabel}
-        headerBg={headerBg}
-        iconBg={iconBg}
-      />
-    </>
-  );
-}
 
 // ── Jewellery Types sub-table (with category column + selector) ───────────────
 interface JewelleryTypesTableProps {
@@ -175,13 +116,9 @@ function JewelleryTypesTable({ categories }: JewelleryTypesTableProps) {
   );
 }
 
-// ── Gold Purity inner table (receives lifted state) ───────────────────────────
-interface GoldPurityInnerTableProps {
-  purityData:    GoldPurityItem[];
-  setPurityData: React.Dispatch<React.SetStateAction<GoldPurityItem[]>>;
-}
-
-function GoldPurityInnerTable({ purityData, setPurityData }: GoldPurityInnerTableProps) {
+// ── Gold Purity sub-table ─────────────────────────────────────────────────────
+function GoldPurityTable() {
+  const [purityData, setPurityData] = useState<GoldPurityItem[]>(mockGoldPurity);
   const [open, setOpen]       = useState(false);
   const [editing, setEditing] = useState<GoldPurityItem | null>(null);
   const [viewing, setViewing] = useState<GoldPurityItem | null>(null);
@@ -243,133 +180,6 @@ function GoldPurityInnerTable({ purityData, setPurityData }: GoldPurityInnerTabl
       />
       <GoldPurityViewModal open={viewing !== null} onClose={() => setViewing(null)} item={viewing} />
     </>
-  );
-}
-
-// ── Gold Type inner table ──────────────────────────────────────────────────────
-function GoldTypeInnerTable({ purityOptions }: { purityOptions: GoldPurityItem[] }) {
-  const [data, setData]       = useState<GoldTypeItem[]>(mockGoldTypes);
-  const [open, setOpen]       = useState(false);
-  const [editing, setEditing] = useState<GoldTypeItem | null>(null);
-  const [viewing, setViewing] = useState<GoldTypeItem | null>(null);
-
-  function fmt(dateStr: string) {
-    return new Date(dateStr).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-  }
-
-  function getPurityLabel(ids: string[]) {
-    return ids.map((id) => purityOptions.find((p) => p.id === id)?.karat ?? id);
-  }
-
-  const cols: ColumnDef<GoldTypeItem>[] = [
-    { key: "type_name",    label: "Type Name",    render: (r) => (
-      <span className="font-semibold text-foreground">{r.type_name}</span>
-    )},
-    { key: "purity_type",  label: "Purity Type",  render: (r) => (
-      <span className={cn(
-        "inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border",
-        r.purity_type === "Pure"
-          ? "bg-amber-50 text-amber-700 border-amber-200"
-          : "bg-slate-100 text-slate-600 border-slate-200",
-      )}>
-        {r.purity_type}
-      </span>
-    )},
-    { key: "gold_purity_ids", label: "Assigned Purities", render: (r) => (
-      <div className="flex flex-wrap gap-1">
-        {getPurityLabel(r.gold_purity_ids).map((k) => (
-          <span key={k} className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-50 text-yellow-700 border border-yellow-200">
-            {k}
-          </span>
-        ))}
-      </div>
-    )},
-    { key: "status",       label: "Status",       render: (r) => <StatusBadge status={r.status} /> },
-    { key: "updated_at",   label: "Updated",      render: (r) => (
-      <span className="text-muted-foreground text-xs">{fmt(r.updated_at)}</span>
-    )},
-  ];
-
-  function handleSave(form: Omit<GoldTypeItem, "id" | "created_at" | "updated_at">) {
-    const now = new Date().toISOString();
-    if (editing) {
-      setData((prev) => prev.map((g) =>
-        g.id === editing.id ? { ...form, id: editing.id, created_at: editing.created_at, updated_at: now } : g
-      ));
-    } else {
-      setData((prev) => [...prev, { ...form, id: crypto.randomUUID(), created_at: now, updated_at: now }]);
-    }
-    setOpen(false); setEditing(null);
-  }
-
-  return (
-    <>
-      <SettingsTable
-        data={data}
-        columns={cols}
-        searchKeys={["type_name", "purity_type"]}
-        addLabel="Add Gold Type"
-        onAdd={() => { setEditing(null); setOpen(true); }}
-        onEdit={(r) => { setEditing(r); setOpen(true); }}
-        onDelete={(id) => setData((prev) => prev.filter((g) => g.id !== id))}
-        onView={(r) => setViewing(r)}
-      />
-      <GoldTypeModal
-        open={open}
-        onClose={() => { setOpen(false); setEditing(null); }}
-        onSave={handleSave}
-        initial={editing}
-        purityOptions={purityOptions}
-      />
-      <GoldTypeViewModal
-        open={viewing !== null}
-        onClose={() => setViewing(null)}
-        item={viewing}
-        getPurityLabel={getPurityLabel}
-      />
-    </>
-  );
-}
-
-// ── Gold Purity & Types section (nested tabs + lifted purity state) ────────────
-type PurityInnerTab = "purity" | "type";
-
-function GoldPurityAndTypesSection() {
-  const [innerTab, setInnerTab] = useState<PurityInnerTab>("purity");
-  const [purityData, setPurityData] = useState<GoldPurityItem[]>(mockGoldPurity);
-
-  const INNER_TABS: { id: PurityInnerTab; label: string }[] = [
-    { id: "purity", label: "Gold Purity" },
-    { id: "type",   label: "Gold Type"   },
-  ];
-
-  return (
-    <div className="space-y-5">
-      {/* Inner tab bar */}
-      <div className="flex items-center gap-1 border-b border-border">
-        {INNER_TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setInnerTab(t.id)}
-            className={cn(
-              "px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap",
-              innerTab === t.id
-                ? "border-yellow-500 text-yellow-700"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {innerTab === "purity" && (
-        <GoldPurityInnerTable purityData={purityData} setPurityData={setPurityData} />
-      )}
-      {innerTab === "type" && (
-        <GoldTypeInnerTable purityOptions={purityData} />
-      )}
-    </div>
   );
 }
 
@@ -520,9 +330,6 @@ function DiamondQualitySubTable() {
 export default function GeneralPage() {
   const [sub, setSub] = useState<GeneralSubTab>("categories");
 
-  // Lift categories so JewelleryTypesTable can reflect live additions
-  const [categories, setCategories] = useState<JewelleryCategory[]>(mockJewelleryCategories);
-
   return (
     <div className="w-full">
       {/* Sub-tabs */}
@@ -547,73 +354,23 @@ export default function GeneralPage() {
 
       <div className="px-6 py-6">
         {sub === "categories" && (
-          // Uses a local adapter so category additions bubble up to page state
-          <CategoriesSubTable
-            categories={categories}
-            setCategories={setCategories}
+          <FixedList
+            rows={JEWELLERY_CATEGORIES}
+            columns={[
+              { label: "Code", className: "w-28", render: (c) => <span className="font-mono text-xs text-muted-foreground">{c.code}</span> },
+              { label: "Name", className: "w-48", render: (c) => <span className="font-medium">{c.name}</span> },
+              { label: "Description", render: (c) => <span className="text-xs text-muted-foreground">{c.description}</span> },
+            ]}
           />
         )}
         {sub === "types" && (
-          <JewelleryTypesTable categories={categories} />
+          <JewelleryTypesTable categories={JEWELLERY_CATEGORIES} />
         )}
-        {sub === "purity" && <GoldPurityAndTypesSection />}
+        {sub === "purity" && <GoldPurityTable />}
         {sub === "diamond"   && <DiamondFilterSubTable />}
         {sub === "quality"   && <DiamondQualitySubTable />}
         {sub === "openings"  && <OpeningsSection />}
       </div>
     </div>
-  );
-}
-
-// ── Categories sub-table (lifts state to page) ────────────────────────────────
-interface CategoriesSubTableProps {
-  categories: JewelleryCategory[];
-  setCategories: React.Dispatch<React.SetStateAction<JewelleryCategory[]>>;
-}
-
-function CategoriesSubTable({ categories, setCategories }: CategoriesSubTableProps) {
-  const [open, setOpen]       = useState(false);
-  const [editing, setEditing] = useState<JewelleryCategory | null>(null);
-  const [viewing, setViewing] = useState<JewelleryCategory | null>(null);
-
-  const cols: ColumnDef<JewelleryCategory>[] = [
-    { key: "code",        label: "Code",        render: (r) => <span className="font-mono text-xs text-muted-foreground">{r.code || "—"}</span> },
-    { key: "name",        label: "Name",        render: (r) => <span className="font-medium text-foreground">{r.name}</span> },
-    { key: "description", label: "Description", render: (r) => <span className="text-muted-foreground text-xs">{r.description || "—"}</span> },
-    { key: "status",      label: "Status",      render: (r) => <StatusBadge status={r.status} /> },
-  ];
-
-  function handleSave(form: Omit<GeneralMasterItem, "id">) {
-    if (editing) {
-      setCategories((prev) => prev.map((c) => c.id === editing.id ? { ...form, id: editing.id } : c));
-    } else {
-      setCategories((prev) => [...prev, { ...form, id: crypto.randomUUID() }]);
-    }
-    setOpen(false); setEditing(null);
-  }
-
-  return (
-    <>
-      <SettingsTable
-        data={categories}
-        columns={cols}
-        searchKeys={["name", "code"]}
-        addLabel="Add Category"
-        onAdd={() => { setEditing(null); setOpen(true); }}
-        onEdit={(r) => { setEditing(r); setOpen(true); }}
-        onDelete={(id) => setCategories((prev) => prev.filter((c) => c.id !== id))}
-        onView={(r) => setViewing(r)}
-      />
-      <GeneralMasterModal
-        open={open}
-        onClose={() => { setOpen(false); setEditing(null); }}
-        onSave={handleSave}
-        initial={editing ? { ...editing } : null}
-        entityLabel="Category"
-        headerBg="bg-violet-50"
-        iconBg="bg-violet-600"
-      />
-      <CategoryViewModal open={viewing !== null} onClose={() => setViewing(null)} item={viewing} />
-    </>
   );
 }

@@ -18,8 +18,8 @@ interface OpeningStockModalProps {
   onClose:    () => void;
   onSave:     (form: OpeningStockForm) => void;
   kind:       OpeningKind;
-  entityName: string;   // e.g. "Pure Gold" or "VVS1"
-  badgeLabel: string;   // e.g. "Pure" or "Solitaire"
+  entityName: string;   // e.g. "22K Gold" or "VVS1"
+  badgeLabel: string;   // e.g. "91.6%" or "Solitaire"
   badgeCls:   string;   // tailwind classes for badge
 }
 

@@ -11,8 +11,6 @@ import {
 import {
   mockDiamondQualities,
   mockGoldPurity,
-  mockGoldTypes,
-  mockJewelleryCategories,
   mockJewelleryTypes,
 } from "../../settings/data/mockGeneralMasters";
 import { mockClients } from "../../settings/data/mockClients";
@@ -104,10 +102,13 @@ const READONLY_CLASS =
 const ERROR_CLASS = "text-[11px] text-red-600 mt-1";
 const NONE_VALUE = "__none__";
 
-const activeCategories = mockJewelleryCategories.filter((category) => category.status === "Active");
+/** Jewellery this form can record, linked to the fixed categories in Settings. */
+const JEWELLERY_ITEM_TYPES: { name: PurchaseItemType; categoryId: string }[] = [
+  { name: "Gold Jewellery", categoryId: "jc1" },
+  { name: "Diamond Jewellery", categoryId: "jc2" },
+];
 const activeJewelleryTypes = mockJewelleryTypes.filter((item) => item.status === "Active");
 const activeGoldPurity = mockGoldPurity.filter((item) => item.status === "Active");
-const activeGoldTypes = mockGoldTypes.filter((item) => item.status === "Active");
 const activeDiamondQualities = mockDiamondQualities.filter((item) => item.status === "Active");
 
 function numberValue(value: string) {
@@ -184,12 +185,12 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
   const itemNameSuggestions = useMemo(() => {
     if (form.itemType === "Loose Diamond") return ["Loose Diamond"];
     if (form.itemType === "Pure Gold" || form.itemType === "Old Gold" || form.itemType === "Gold Coins") {
-      return activeGoldTypes.map((item) => item.type_name);
+      return [form.itemType];
     }
-    const category = activeCategories.find((item) => item.name === form.itemType);
+    const category = JEWELLERY_ITEM_TYPES.find((item) => item.name === form.itemType);
     return category
       ? activeJewelleryTypes
-          .filter((item) => item.category_id === category.id)
+          .filter((item) => item.category_id === category.categoryId)
           .map((item) => item.name)
       : [];
   }, [form.itemType]);
@@ -217,7 +218,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
     const nextSuggestion = value === "Loose Diamond"
       ? "Loose Diamond"
       : value === "Pure Gold"
-        ? activeGoldTypes[0]?.type_name ?? ""
+        ? "Pure Gold"
         : "";
     setForm((current) => ({ ...current, itemType: value, itemName: nextSuggestion }));
     setErrors((current) => {
@@ -354,8 +355,8 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>Select item type</SelectItem>
                   <SelectItem value="Loose Diamond">Loose Diamond</SelectItem>
-                  {activeCategories.map((category) => (
-                    <SelectItem key={category.id} value={category.name}>{category.name}</SelectItem>
+                  {JEWELLERY_ITEM_TYPES.map((category) => (
+                    <SelectItem key={category.name} value={category.name}>{category.name}</SelectItem>
                   ))}
                   <SelectItem value="Pure Gold">Pure Gold</SelectItem>
                   <SelectItem value="Old Gold">Old Gold</SelectItem>

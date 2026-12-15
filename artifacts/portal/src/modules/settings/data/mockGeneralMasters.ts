@@ -4,14 +4,14 @@ export interface JewelleryCategory {
   name: string;
   code: string;
   description: string;
-  status: "Active" | "Inactive";
-  created_at?: string;
-  updated_at?: string;
 }
 
-export const mockJewelleryCategories: JewelleryCategory[] = [
-  { id: "jc1", name: "Gold Jewellery",    code: "GJ", description: "All gold jewellery items",       status: "Active" },
-  { id: "jc2", name: "Diamond Jewellery", code: "DJ", description: "Diamond studded jewellery",      status: "Active" },
+/** Fixed: these four can't be added to, edited or deleted in the app. */
+export const JEWELLERY_CATEGORIES: JewelleryCategory[] = [
+  { id: "jc1", name: "Gold",     code: "GJ", description: "All gold jewellery items" },
+  { id: "jc2", name: "Diamond",  code: "DJ", description: "Diamond studded jewellery" },
+  { id: "jc3", name: "Silver",   code: "SJ", description: "All silver jewellery items" },
+  { id: "jc4", name: "Platinum", code: "PJ", description: "All platinum jewellery items" },
 ];
 
 // ── Jewellery Types ───────────────────────────────────────────────────────────
@@ -39,15 +39,6 @@ export const mockJewelleryTypes: JewelleryTypeItem[] = [
   { id: "jt10", name: "Pendant",          code: "DPN",  category_id: "jc2", description: "Diamond pendants",             status: "Active"   },
   { id: "jt11", name: "Bracelet",         code: "DBR",  category_id: "jc2", description: "Diamond bracelets",            status: "Inactive" },
 ];
-
-// ── Shared master (Diamond Filters) ───────────────────────────────────────────
-export interface GeneralMasterItem {
-  id: string;
-  name: string;
-  code: string;
-  description: string;
-  status: "Active" | "Inactive";
-}
 
 // ── Gold Purity ───────────────────────────────────────────────────────────────
 export interface GoldPurityItem {
@@ -97,28 +88,6 @@ export const mockDiamondFilters: DiamondFilterItem[] = [
   { id: "df14", filter_type: "Cut",     filter_name: "Good",                   filter_value: "GD",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
 ];
 
-// ── Gold Types ────────────────────────────────────────────────────────────────
-export type GoldPurityType = "Pure" | "Mixed";
-
-export interface GoldTypeItem {
-  id: string;
-  type_name: string;          // e.g. "Pure Gold", "Hallmark Gold"
-  purity_type: GoldPurityType;
-  gold_purity_ids: string[];  // references GoldPurityItem.id
-  status: "Active" | "Inactive";
-  created_at: string;
-  updated_at: string;
-}
-
-export const mockGoldTypes: GoldTypeItem[] = [
-  { id: "gt1", type_name: "Pure Gold",      purity_type: "Pure",  gold_purity_ids: ["gp1"],             status: "Active",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-  { id: "gt2", type_name: "Hallmark Gold",  purity_type: "Pure",  gold_purity_ids: ["gp2"],             status: "Active",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-  { id: "gt3", type_name: "Diamond Gold",   purity_type: "Pure",  gold_purity_ids: ["gp3"],             status: "Active",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-  { id: "gt4", type_name: "Mixed Alloy",    purity_type: "Mixed", gold_purity_ids: ["gp2", "gp3"],      status: "Active",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-  { id: "gt5", type_name: "Budget Range",   purity_type: "Mixed", gold_purity_ids: ["gp3", "gp4"],      status: "Active",   created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-  { id: "gt6", type_name: "Multi-Karat",    purity_type: "Mixed", gold_purity_ids: ["gp1","gp2","gp3"], status: "Inactive", created_at: "2024-01-01T00:00:00Z", updated_at: "2026-07-31T00:00:00Z" },
-];
-
 // ── Diamond Quality ───────────────────────────────────────────────────────────
 export type DiamondQualityType = "Parcel" | "Solitaire";
 
@@ -150,7 +119,7 @@ export const mockDiamondQualities: DiamondQualityItem[] = [
 // ── Opening Stock ─────────────────────────────────────────────────────────────
 export interface GoldOpeningItem {
   id: string;
-  gold_type_id: string;     // ref GoldTypeItem.id
+  gold_purity_id: string;   // ref GoldPurityItem.id
   opening_stock_g: number;  // grams
   opening_set: boolean;
   set_date: string | null;  // ISO date string
@@ -167,12 +136,10 @@ export interface DiamondOpeningItem {
 }
 
 export const mockGoldOpenings: GoldOpeningItem[] = [
-  { id: "go1", gold_type_id: "gt1", opening_stock_g: 500.000, opening_set: true,  set_date: "2026-04-01", notes: "Opening stock from previous year"        },
-  { id: "go2", gold_type_id: "gt2", opening_stock_g: 820.500, opening_set: true,  set_date: "2026-04-01", notes: "Hallmark inventory carry-forward"         },
-  { id: "go3", gold_type_id: "gt3", opening_stock_g: 315.750, opening_set: true,  set_date: "2026-04-01", notes: "18K base gold for diamond jewellery"      },
-  { id: "go4", gold_type_id: "gt4", opening_stock_g: 0,       opening_set: false, set_date: null,         notes: ""                                         },
-  { id: "go5", gold_type_id: "gt5", opening_stock_g: 0,       opening_set: false, set_date: null,         notes: ""                                         },
-  { id: "go6", gold_type_id: "gt6", opening_stock_g: 0,       opening_set: false, set_date: null,         notes: ""                                         },
+  { id: "go1", gold_purity_id: "gp1", opening_stock_g: 500.000, opening_set: true,  set_date: "2026-04-01", notes: "Opening stock from previous year"   },
+  { id: "go2", gold_purity_id: "gp2", opening_stock_g: 820.500, opening_set: true,  set_date: "2026-04-01", notes: "Hallmark inventory carry-forward"    },
+  { id: "go3", gold_purity_id: "gp3", opening_stock_g: 315.750, opening_set: true,  set_date: "2026-04-01", notes: "18K base gold for diamond jewellery" },
+  { id: "go4", gold_purity_id: "gp4", opening_stock_g: 0,       opening_set: false, set_date: null,         notes: ""                                    },
 ];
 
 export const mockDiamondOpenings: DiamondOpeningItem[] = [
