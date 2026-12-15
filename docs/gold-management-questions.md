@@ -1,7 +1,8 @@
 # Gold Management — Open Questions
 
-> **Date:** 11 Dec 2026
-> **Source:** `screenshots/SJ - UI discussion.pptx`. These are only the questions about the Gold Management module.
+> **Date:** 11 Dec 2026, updated 16 Dec 2026 for the new Gold Management pages
+> **Source:** `screenshots/SJ - UI discussion.pptx` (questions 1–18) and our own work on opening stock (19–20). These are only the questions about the Gold Management module.
+> **What is built:** [gold-management.md](gold-management.md)
 > **How to use:** write your answer under each question. Where the app already does something, **"Built for now"** says what. That is a default we can change once you answer.
 
 ---
@@ -45,7 +46,7 @@ Is the customer paid **net weight × purity × today's buying rate**, or is it a
 
 The slide says "Est. valuation". Does the customer get an **estimate at the counter** and then a **final value after the touch test or melting**? If the test shows lower purity, do we change what the customer is paid, or does the shop take the difference?
 
-- **Built for now:** the amount paid stays the same after a touch test. Only the fine gold changes, and the app shows the difference (in grams and ≈ ₹).
+- **Built for now:** a purchase saves one value. There is no separate estimate and final value.
 - **Answer:**
 
 ---
@@ -56,21 +57,21 @@ The slide says "Est. valuation". Does the customer get an **estimate at the coun
 
 Is it an outside testing shop/lab, or a person or machine in the shop? Do you use any other testers we should list?
 
-- **Built for now:** "Tested by" box, with "Ganesh Touch" suggested (any name can be typed).
+- **Built for now:** nothing on the new Old Gold page. The old version had a touch test with a "Tested by" box.
 - **Answer:**
 
 ### 5. Is every lot tested?
 
 Is every old gold item sent for a touch test, or only some (e.g. above a certain weight, or when the karat is doubtful)? Should a lot be **blocked from melting until it is tested**, or only show a warning?
 
-- **Built for now:** each lot shows **Estimated** or **Tested**. Untested lots can still be melted. The melt form shows a note that the loss figure is approximate.
+- **Built for now:** nothing on the new page. Any old gold in stock can be sent for melting.
 - **Answer:**
 
 ### 6. When does the test happen?
 
 Before paying the customer (at the counter) or later, after the gold is in the box?
 
-- **Built for now:** the test can be recorded any time while the lot is still in the box.
+- **Built for now:** nothing on the new page.
 - **Answer:**
 
 ---
@@ -110,7 +111,7 @@ Is there a testing charge (₹ per test or per gram) that should be recorded?
 
 "Melting – Wt" is listed under the customer. Is each customer's old gold **melted right away** to get its exact weight (for valuation)? Or does it go into the old gold box and get **melted in batches later** (for refining into pure gold)? Or both?
 
-- **Built for now:** batch melting. Tick several lots → Melt → enter the pure gold received. The loss is shown, and above 3% the weight must be confirmed.
+- **Built for now:** batch melting by a karigar. Tick the items → **Send for melting** → later, **Receive** the pure gold. The melting loss is shown.
 - **Answer:**
 
 ### 12. If melted for valuation, what is the "melting weight" used for?
@@ -121,7 +122,7 @@ If the gold is melted to value it, does the melted weight **replace** the net we
 
 ### 13. Is 3% the right "high melting loss" warning level?
 
-- **Built for now:** a loss above 3% of the fine gold needs a tick "The weight is correct".
+- **Built for now:** a loss above 3% shows a warning to check the weight. It does not stop saving.
 - **Answer:**
 
 ---
@@ -162,7 +163,32 @@ When extra gold is needed during QC, is it recorded as another Issue against the
 
 Do karigars get only pure gold (999/995), or are old gold lots also issued directly?
 
-- **Built for now:** both are possible. Old gold is issued by picking lots from the box.
+- **Built for now:** in the Issue tab, only pure gold, melted old gold ("Available gold") and coins. Old gold that is not melted goes to a karigar only for melting.
+- **Answer:**
+
+---
+
+## G. Opening stock (Settings → Openings)
+
+Opening stock is set only in Settings. It is **not connected** to the Gold Management stock cards yet, because Settings lists gold by purity and Gold Management has separate stocks.
+
+### 19. Which stock should each opening go to?
+
+Our suggestion:
+
+| Opening in Settings | Goes to |
+|---|---|
+| 24K | Pure Gold stock |
+| 22K, 18K, 14K | Old Gold stock |
+| Gold coins (new row: coin weight × pieces) | Gold Coins stock |
+
+- **Built for now:** not connected. The stock cards start from sample openings.
+- **Answer:**
+
+### 20. Is the 22K, 18K and 14K opening old gold, or ready jewellery?
+
+Is it **old gold bought from customers**, or the shop's **ready jewellery**? The sample notes say "Hallmark inventory" and "base gold for diamond jewellery", which sounds like jewellery. If it is jewellery, it should not go into Old Gold, and we would add a separate "Old gold" row in Openings.
+
 - **Answer:**
 
 ---
@@ -177,3 +203,4 @@ Do karigars get only pure gold (999/995), or are old gold lots also issued direc
 | 11–13 | Per-customer melting (on top of batch melting) |
 | 14–15 | Linking Sales payments to the old gold box |
 | 16–18 | Linking gold issues to karigar work orders |
+| 19–20 | Connecting Settings openings to the gold stock cards |
