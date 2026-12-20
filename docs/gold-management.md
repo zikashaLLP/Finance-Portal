@@ -37,26 +37,39 @@ Gold Management is a menu with three pages: **Pure Gold**, **Old Gold** and **Go
 
 ## Old Gold
 
-Old gold has two stocks, so there are two cards:
+Old gold has three cards:
 
 | Card | What it holds |
 |---|---|
 | **Old gold stock** | Gold as bought from customers (22K, 18K, 14K…), not melted yet |
+| **In melting** | Gold that is with a karigar for melting now. It has the **Send for melting** button and a **View** link to the Melting tab |
 | **Available gold** | Pure gold we have after melting. It has small **Sell** and **Issue** buttons |
+
+Old gold has five tabs: **Purchase · Sell · Issue · Melting · Melted**. Every tab has search and the date filter.
 
 ### Buying from a customer
 
 - One customer purchase is **one lot**, such as OG-7.
 - A lot can have **several items with different purity**, such as a 22K chain and an 18K ring.
 - For each item: gross weight − wastage = **net weight**. Wastage can be in grams or %. Stock counts the net weight.
-- The customer's **mobile number is required** here.
+- **Fine gold** (net weight × purity) is worked out for each item.
+- **Record in client ledger as:** the amount (₹) or the fine gold (g). The choice is saved, but nothing is posted yet, because the ledger is not connected.
+- The **mobile number is required** here.
 
 ### Melting
 
-1. **Send for melting:** choose the karigar and tick the old gold items. They leave Old gold stock and show as **With karigar**.
-2. **Receive:** enter the pure gold weight and purity that came back. It is added to **Available gold**.
+1. **Send for melting:** from the In melting card, the Melting or Melted tab, or the fire icon on a purchase row. Choose the karigar and tick the old gold items. They leave Old gold stock and move to **In melting**.
+2. **Melting tab:** everything with a karigar now: date sent, karigar, items, weight, purity, fine gold. Each row has **Receive** and **Cancel**.
+3. **Receive:** enter the pure gold weight and purity that came back. It is added to **Available gold** and the row moves to the Melted tab.
+4. **Melted tab:** finished melts: received date, karigar, items, weight given and received, and the loss or extra gold. **Undo** puts it back in the Melting tab, unless that gold has already been sold or issued.
 
 The app shows the melting loss, and a warning when the loss is above 3%. The warning does not stop saving.
+
+### Forms
+
+All add and edit forms on the gold pages open as a **side panel from the right**, so long lots with many items have room. View details and the delete check stay as small popups in the middle.
+
+Every purchase and sale form starts with **Source of purchase** (or **Selling to**): **Vendor** or **Client**. The name list then shows only vendors or only clients. Purchases start on Vendor, sales on Client, and Old Gold purchases on Client. Changing it clears the name. The table and View details show a small Vendor / Client tag. Older entries without the choice are marked by their name (Vendor if the name is in the vendor list, otherwise Client).
 
 ### Selling and issuing
 
@@ -76,6 +89,7 @@ The app shows the melting loss, and a warning when the loss is above 3%. The war
 
 - Search and a **date filter**.
 - **Mobile number** on purchase and sell forms. It is optional, except when buying old gold.
+- **View details** (eye button) shows everything recorded for a row, including the note.
 - Edit and delete, with **Undo** after a delete.
 - Stock can't go below zero.
 - Old gold that is already melted, with a karigar, sold or issued is **locked**, so its purchase can't be changed by mistake.
@@ -106,6 +120,8 @@ Opening stock is set **once**, in **Settings → Jewellery Settings → Openings
 ## Not built yet
 
 - Connecting Settings openings to the stock cards (questions 19 and 20).
+- Posting purchases and sales to the client ledger.
+- From the old app's screens: balance by date (opening and closing stock), a delete reason with a list of deleted entries, and several purities in one pure gold entry.
 - Touch test and Touch Box on the new Old Gold page (questions 4 to 10).
 - Old gold taken as payment in a sale (questions 14 and 15).
 - Linking an issue to a karigar work order (questions 16 and 17).
