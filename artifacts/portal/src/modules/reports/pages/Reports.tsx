@@ -7,6 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import KarigarReports from "../../karigar/pages/KarigarReports";
 import MaterialReport from "../../stock/pages/MaterialReport";
+import StockTallyReport from "../../stock/pages/StockTallyReport";
 
 /* ── REPORT TYPES ── */
 const REPORT_TYPES = [
@@ -91,7 +92,7 @@ const addDays = (n: number) => {
   return d.toISOString().split("T")[0];
 };
 
-type PageTab = "transaction" | "karigar" | "material";
+type PageTab = "transaction" | "karigar" | "material" | "tally";
 
 /* ── TRANSACTION REPORTS PANEL ── */
 function TransactionReportsPanel() {
@@ -289,6 +290,7 @@ export default function Reports() {
     { key: "transaction", label: "Transaction Reports" },
     { key: "karigar",     label: "Karigar Reports"     },
     { key: "material",    label: "Material Report"     },
+    { key: "tally",       label: "Stock Tally"         },
   ];
 
   return (
@@ -331,6 +333,12 @@ export default function Reports() {
       {pageTab === "material" && (
         <div className="flex-1 min-h-0">
           <MaterialReport />
+        </div>
+      )}
+
+      {pageTab === "tally" && (
+        <div className="flex-1 min-h-0">
+          <StockTallyReport />
         </div>
       )}
     </div>
