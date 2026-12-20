@@ -6,8 +6,8 @@ import { useGoldStore } from "../../store/GoldStore";
 import { boardRatePerGram, fmtINR, normalizePurity } from "../../lib/goldCalc";
 import { DateField, INPUT_CLS, LABEL_CLS, PartyPicker } from "../../components/fields";
 import { useGoldBook } from "../GoldBook";
-import { cleanPhone, knownPhone } from "../contacts";
-import { GST, type BookEntry, type OldStock, type Payment } from "../model";
+import { cleanPhone, knownPhone, partyTypeOf } from "../contacts";
+import { GST, type BookEntry, type OldStock, type PartyType, type Payment } from "../model";
 
 const FORM_ID = "gold-book-form";
 
@@ -131,14 +131,18 @@ export function PurityPick({ value, onChange, presets }: { value: string; onChan
 
 export const toPurity = (v: string) => normalizePurity(Number(v));
 
-/** Who the gold was bought from or sold to, with their mobile number (filled in when it is known). */
-export function useCustomer(editing: BookEntry | null, phoneNeeded = false) {
+/** Who the gold was bought from or sold to (a vendor or a client), with their mobile number (filled in when it is known).
+ *  `startType`: vendor or client for a new entry. */
+export function useCustomer(editing: BookEntry | null, startType: PartyType, phoneNeeded = false) {
   const { entries } = useGoldBook();
+  const [partyType, setType] = useState<PartyType>((editing && partyTypeOf(editing)) ?? startType);
   const [party, setName] = useState(editing?.party ?? "");
   const [typed, setTyped] = useState<string | null>(editing?.phone ?? null);
   const phone = typed ?? knownPhone(party, entries);
   return {
-    party, phone, phoneNeeded, setPhone: setTyped,
+    party, phone, phoneNeeded, setPhone: setTyped, partyType,
+    /* a name from the other list doesn't fit any more */
+    setPartyType: (t: PartyType) => { if (t !== partyType) { setType(t); setName(""); setTyped(null); } },
     /* a number typed for one customer must not stay on for the next */
     setParty: (name: string) => { if (party && name !== party) setTyped(null); setName(name); },
     clean: cleanPhone(phone),
@@ -151,16 +155,23 @@ export function useCustomer(editing: BookEntry | null, phoneNeeded = false) {
 }
 type Customer = ReturnType<typeof useCustomer>;
 
-/** Customer, mobile and date: the top row of every purchase and sale. */
+/** Vendor or client, then the name, mobile and date: the top of every purchase and sale. */
 export function CustomerRow({ kind, label, c, date, onDate }: { kind: "purchase" | "sell"; label: string; c: Customer; date: string; onDate: (v: string) => void }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
-      <Field label={label}><PartyPicker value={c.party} onChange={c.setParty} entryType={kind === "purchase" ? "Purchase" : "Sale"} /></Field>
-      <Field label={c.phoneNeeded ? "Mobile" : "Mobile (optional)"}>
-        <input type="tel" inputMode="tel" aria-label="Mobile number" placeholder="10 digits" maxLength={16} value={c.phone} onChange={(e) => c.setPhone(e.target.value)} className={INPUT_CLS} />
-      </Field>
-      <Field label="Date"><DateField value={date} onChange={onDate} max={todayISO()} /></Field>
-    </div>
+    <>
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] gap-3">
+        <Field label={kind === "purchase" ? "Source of purchase" : "Selling to"}>
+          <Toggle<PartyType> value={c.partyType} onChange={c.setPartyType} options={[{ value: "vendor", label: "Vendor" }, { value: "client", label: "Client" }]} />
+        </Field>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
+        <Field label={label}><PartyPicker value={c.party} onChange={c.setParty} entryType={kind === "purchase" ? "Purchase" : "Sale"} only={c.partyType} /></Field>
+        <Field label={c.phoneNeeded ? "Mobile" : "Mobile (optional)"}>
+          <input type="tel" inputMode="tel" aria-label="Mobile number" placeholder="10 digits" maxLength={16} value={c.phone} onChange={(e) => c.setPhone(e.target.value)} className={INPUT_CLS} />
+        </Field>
+        <Field label="Date"><DateField value={date} onChange={onDate} max={todayISO()} /></Field>
+      </div>
+    </>
   );
 }
 

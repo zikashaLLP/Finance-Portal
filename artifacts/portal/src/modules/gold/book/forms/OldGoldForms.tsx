@@ -29,7 +29,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
   const locked = inLot.filter((e) => statusOf(e) !== "In stock");
   const open = inLot.filter((e) => statusOf(e) === "In stock");
   const [rows, setRows] = useState<ItemRow[]>(() => (open.length ? open.map(toItemRow) : [newItem()]));
-  const c = useCustomer(editing, true);
+  const c = useCustomer(editing, "client", true);
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [payment, setPayment] = useState<Payment>(editing?.payment ?? "Cash");
   const [note, setNote] = useState(editing?.note ?? "");
@@ -67,7 +67,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
     }
     if (locked.length && date !== editing?.date) return `The date can't be changed, because ${locked[0].item} is already ${statusOf(locked[0]).toLowerCase()}.`;
     const shared = {
-      date, party: c.party, phone: c.clean, payment, ledger, note: note.trim(),
+      date, party: c.party, partyType: c.partyType, phone: c.clean, payment, ledger, note: note.trim(),
       createdAt: editing?.createdAt ?? new Date().toISOString(),
       lot: editing?.lot ?? lastLot + 1,
     };
@@ -88,7 +88,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
 
   return (
     <FormBody onSave={save} summary={[["Net weight", fmtW(net)], ["Fine gold", fmtW(fineIn)], [payment === "RTGS" ? "Total with GST" : "Total", fmtINR(total)], ["Old gold stock after", fmtW(after)]]}>
-      <CustomerRow kind="purchase" label="Customer" c={c} date={date} onDate={setDate} />
+      <CustomerRow kind="purchase" label="Bought from" c={c} date={date} onDate={setDate} />
       {locked.map((e) => (
         <p key={e.id} className="rounded-lg bg-muted px-3 py-2.5 text-sm">
           <span className="font-medium">{e.item}</span> · {fmtW(e.weight)} · {purityLabel(e.purity)} · {fmtINR(e.amount)}
@@ -220,7 +220,7 @@ function SourceFields({ src }: { src: Source }) {
 export function OldSellForm({ editing, onDone, stock }: FormProps) {
   const { saveEntry } = useGoldBook();
   const src = useOldSource(editing, stock ?? "mixed");
-  const c = useCustomer(editing);
+  const c = useCustomer(editing, "client");
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [note, setNote] = useState(editing?.note ?? "");
   const board = useBoardRate("sell");
@@ -234,7 +234,7 @@ export function OldSellForm({ editing, onDone, stock }: FormProps) {
     if (bad) return bad;
     if (m.amount <= 0) return "Enter the rate or the amount.";
     const err = saveEntry({
-      ...identity(editing), section: "old", kind: "sell", stock: src.stock, date, party: c.party, phone: c.clean, weight: src.w, purity: src.p, note: note.trim(),
+      ...identity(editing), section: "old", kind: "sell", stock: src.stock, date, party: c.party, partyType: c.partyType, phone: c.clean, weight: src.w, purity: src.p, note: note.trim(),
       ...(src.mixed ? { itemIds: src.chosen.map((i) => i.id) } : {}), ...moneyPart(m),
     });
     if (err) return err;

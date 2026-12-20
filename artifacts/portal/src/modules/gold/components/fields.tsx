@@ -50,14 +50,19 @@ function groupsFor(entryType: EntryType): Group[] {
   return [clients, vendors];
 }
 
-export function PartyPicker({ value, onChange, entryType, invalid }: {
+export function PartyPicker({ value, onChange, entryType, invalid, only }: {
   value: string; onChange: (v: string) => void; entryType: EntryType; invalid?: boolean;
+  /** Show only vendors or only clients. */
+  only?: "vendor" | "client";
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const groups = useMemo(() => groupsFor(entryType), [entryType]);
+  const groups = useMemo(() => {
+    const all = groupsFor(entryType);
+    return only ? all.filter((g) => g.heading === (only === "vendor" ? "Vendors" : "Clients")) : all;
+  }, [entryType, only]);
   const known = groups.some((g) => g.names.some((n) => n.toLowerCase() === query.trim().toLowerCase()));
-  const placeholder = entryType === "Issue" || entryType === "Receive" ? "Select karigar…" : "Select vendor or client…";
+  const placeholder = only ? `Select ${only}…` : entryType === "Issue" || entryType === "Receive" ? "Select karigar…" : "Select vendor or client…";
 
   function pick(name: string) { onChange(name); setOpen(false); setQuery(""); }
 

@@ -64,7 +64,7 @@ export default function OldGoldPage() {
 
   const tabs: Record<Tab, TabDef> = {
     purchase: {
-      columns: [lotCol, partyCol("Customer"), itemCol, grossCol, netCol, lotPurityCol, fineCol, lotAmountCol, statusCol],
+      columns: [lotCol, partyCol("Bought from"), itemCol, grossCol, netCol, lotPurityCol, fineCol, lotAmountCol, statusCol],
       Form: OldPurchaseForm, addLabel: "Add purchase", addTitle: "Purchase old gold", editTitle: (e) => `Edit lot ${lotName(e.lot)}`, subtitle: "One lot for the customer, with one or more items",
     },
     sell: {

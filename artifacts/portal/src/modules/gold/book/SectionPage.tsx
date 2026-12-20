@@ -9,7 +9,7 @@ import { useGoldBook } from "./GoldBook";
 import { EntryDetails } from "./EntryDetails";
 import { FormModal, type FormProps } from "./forms/parts";
 import { ALL_DATES, DateFilter, inRange, type DateRange } from "./DateFilter";
-import { entryPhone, showPhone } from "./contacts";
+import { entryPhone, partyTypeOf, PARTY_TYPE_NAME, showPhone } from "./contacts";
 import { isIn, lotName, r3, tabOf, type BookEntry, type OldStock, type Section, type Tab } from "./model";
 
 export interface Column { head: string; right?: boolean; cell: (e: BookEntry) => React.ReactNode; text?: (e: BookEntry) => string }
@@ -32,9 +32,14 @@ const TONE: Record<Tab, string> = { purchase: "bg-emerald-50", sell: "bg-rose-50
 export const dateCol: Column = { head: "Date", cell: (e) => <span className="text-muted-foreground whitespace-nowrap">{formatDate(e.date)}</span>, text: (e) => formatDate(e.date) };
 export const partyCol = (head: string): Column => ({
   head,
-  text: (e) => `${e.party} ${entryPhone(e)} ${showPhone(entryPhone(e))}`,
-  cell: (e) => <><p className="font-medium leading-6">{e.party}</p>{entryPhone(e) && <p className="text-[11px] text-muted-foreground whitespace-nowrap">{showPhone(entryPhone(e))}</p>}</>,
+  text: (e) => `${e.party} ${entryPhone(e)} ${showPhone(entryPhone(e))} ${PARTY_TYPE_NAME[partyTypeOf(e) ?? "client"]}`,
+  cell: (e) => <><p className="font-medium leading-6 flex items-center gap-1.5 whitespace-nowrap">{e.party}{partyTypeOf(e) && <PartyTag e={e} />}</p>{entryPhone(e) && <p className="text-[11px] text-muted-foreground whitespace-nowrap">{showPhone(entryPhone(e))}</p>}</>,
 });
+function PartyTag({ e }: { e: BookEntry }) {
+  const t = partyTypeOf(e);
+  if (!t) return null;
+  return <span className={cn("text-[10px] font-semibold px-1.5 py-px rounded", t === "vendor" ? "bg-indigo-50 text-indigo-700" : "bg-teal-50 text-teal-700")}>{PARTY_TYPE_NAME[t]}</span>;
+}
 export const purityCol: Column = { head: "Purity", cell: (e) => <span className="whitespace-nowrap">{purityLabel(e.purity)}</span>, text: (e) => purityLabel(e.purity) };
 export const weightCol = (head = "Weight", signed = false): Column => ({
   head, right: true, text: (e) => fmtW(e.weight),

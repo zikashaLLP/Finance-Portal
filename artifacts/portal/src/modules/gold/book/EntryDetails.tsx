@@ -2,7 +2,7 @@ import { AppModal } from "@/shared/components/AppModal";
 import { formatDate } from "@/lib/utils";
 import { fmtINR, fmtW, purityLabel } from "../lib/goldCalc";
 import { useGoldBook } from "./GoldBook";
-import { entryPhone, showPhone } from "./contacts";
+import { entryPhone, showPhone, partyTypeOf, PARTY_TYPE_NAME } from "./contacts";
 import { coinName, fine, itemLabel, lotName, r3, type BookEntry } from "./model";
 
 const TITLE: Record<BookEntry["kind"], string> = { purchase: "Purchase", sell: "Sale", issue: "Given to karigar", return: "Returned by karigar" };
@@ -44,7 +44,8 @@ export function EntryDetails({ open, all, icon, onClose }: { open: boolean; all:
       footer={<div className="px-6 py-3.5 border-t border-border flex justify-end"><button onClick={onClose} className="h-9 px-5 rounded-[10px] bg-foreground text-background text-sm font-semibold">Close</button></div>}>
       <div className="px-6 py-4 max-h-[60vh] overflow-y-auto space-y-4">
         <Rows rows={[
-          [e.section === "old" && e.kind === "purchase" ? "Customer" : PARTY[e.kind], e.party],
+          money && [e.kind === "purchase" ? "Source of purchase" : "Selling to", PARTY_TYPE_NAME[partyTypeOf(e) ?? "client"]],
+          [PARTY[e.kind], e.party],
           money && ["Mobile", phone ? showPhone(phone) : "—"],
           ["Date", formatDate(e.date)],
           money && ["Payment", e.payment ?? "—"],

@@ -1,6 +1,6 @@
 import { mockClients } from "@/modules/settings/data/mockClients";
 import { mockVendors } from "@/modules/settings/data/mockVendors";
-import type { BookEntry } from "./model";
+import type { BookEntry, PartyType } from "./model";
 
 /** One name used for many different people, so a number is never carried over. */
 const SHARED_NAME = "walk-in customer";
@@ -17,6 +17,13 @@ export function knownPhone(name: string, entries: BookEntry[]): string {
 
 /** Number to show on a purchase or sale. */
 export const entryPhone = (e: BookEntry) => (e.kind === "purchase" || e.kind === "sell" ? e.phone ?? settingsPhone(e.party) : "");
+
+/** Vendor or client for a purchase or sale. Entries saved before the choice existed are guessed from the name. */
+export function partyTypeOf(e: BookEntry): PartyType | null {
+  if (e.kind !== "purchase" && e.kind !== "sell") return null;
+  return e.partyType ?? (mockVendors.some((v) => v.name === e.party) ? "vendor" : "client");
+}
+export const PARTY_TYPE_NAME: Record<PartyType, string> = { vendor: "Vendor", client: "Client" };
 
 /** "+91 98123-45678" → "9812345678" */
 export function cleanPhone(text: string): string {

@@ -76,7 +76,7 @@ const totals = (coins: CoinRow[]) => {
 
 function TradeForm({ kind, editing, onDone }: FormProps & { kind: "purchase" | "sell" }) {
   const { saveEntry, stocksWithout } = useGoldBook();
-  const c = useCustomer(editing);
+  const c = useCustomer(editing, kind === "purchase" ? "vendor" : "client");
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [rows, setRows] = useState(() => toRowForms(editing?.coins));
   const [note, setNote] = useState(editing?.note ?? "");
@@ -94,7 +94,7 @@ function TradeForm({ kind, editing, onDone }: FormProps & { kind: "purchase" | "
     const bad = checkCoins(coins, kind === "sell" ? stock : undefined);
     if (bad) return bad;
     if (m.amount <= 0) return "Enter the rate or the amount.";
-    const err = saveEntry({ ...identity(editing), section: "coins", kind, date, party: c.party, phone: c.clean, weight: t.weight, purity: t.purity, coins, note: note.trim(), ...moneyPart(m) });
+    const err = saveEntry({ ...identity(editing), section: "coins", kind, date, party: c.party, partyType: c.partyType, phone: c.clean, weight: t.weight, purity: t.purity, coins, note: note.trim(), ...moneyPart(m) });
     if (err) return err;
     toast.success(editing ? "Coin entry updated" : `${t.pieces} coins ${kind === "purchase" ? "purchased" : "sold"} · ${fmtW(t.weight)}`);
     onDone();

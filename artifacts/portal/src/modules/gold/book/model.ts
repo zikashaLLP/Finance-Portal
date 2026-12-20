@@ -8,6 +8,8 @@ export type Section = "pure" | "old" | "coins";
 export type Kind = "purchase" | "sell" | "issue" | "return";
 export type Tab = "purchase" | "sell" | "issue";
 export type Payment = "Cash" | "RTGS";
+/** Who a purchase is from, or a sale is to. */
+export type PartyType = "vendor" | "client";
 /** Old gold is held as bought ("mixed" 22K / 18K / 14K…) or as pure gold after melting ("melted"). */
 export type OldStock = "mixed" | "melted";
 
@@ -26,6 +28,7 @@ export interface BookEntry {
   createdAt: string;
   party: string;
   phone?: string;     // customer mobile, on purchases and sales
+  partyType?: PartyType; // purchases and sales: whether the party is a vendor or a client
   weight: number;     // grams that count for stock (net weight for old gold)
   purity: number;     // fineness per 1000; weighted average when mixed
   rate: number;       // ₹ per gram

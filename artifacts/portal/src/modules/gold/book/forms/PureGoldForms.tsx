@@ -10,7 +10,7 @@ const PRESETS = [999, 995];
 
 function TradeForm({ kind, editing, onDone }: FormProps & { kind: "purchase" | "sell" }) {
   const { saveEntry, stocksWithout } = useGoldBook();
-  const c = useCustomer(editing);
+  const c = useCustomer(editing, kind === "purchase" ? "vendor" : "client");
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [weight, setWeight] = useState(editing ? String(editing.weight) : "");
   const [purity, setPurity] = useState(String(editing?.purity ?? 999));
@@ -30,7 +30,7 @@ function TradeForm({ kind, editing, onDone }: FormProps & { kind: "purchase" | "
     if (p <= 0 || p > 1000) return "Enter a purity between 1 and 1000.";
     if (after < -EPS) return `Only ${fmtW(before)} of pure gold is in stock.`;
     if (m.amount <= 0) return "Enter the rate or the amount.";
-    const entry: BookEntry = { ...identity(editing), section: "pure", kind, date, party: c.party, phone: c.clean, weight: w, purity: p, note: note.trim(), ...moneyPart(m) };
+    const entry: BookEntry = { ...identity(editing), section: "pure", kind, date, party: c.party, partyType: c.partyType, phone: c.clean, weight: w, purity: p, note: note.trim(), ...moneyPart(m) };
     const err = saveEntry(entry);
     if (err) return err;
     toast.success(editing ? "Pure gold entry updated" : kind === "purchase" ? `${fmtW(w)} pure gold purchased` : `${fmtW(w)} pure gold sold`);
