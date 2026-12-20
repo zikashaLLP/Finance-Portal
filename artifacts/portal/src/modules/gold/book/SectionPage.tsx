@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppModal } from "@/shared/components/AppModal";
 import Pagination from "@/shared/components/Pagination";
 import { cn, formatDate } from "@/lib/utils";
 import { fmtINR, fmtW, purityLabel } from "../lib/goldCalc";
 import { useGoldBook } from "./GoldBook";
+import { EntryDetails } from "./EntryDetails";
 import { FormModal, type FormProps } from "./forms/parts";
 import { ALL_DATES, DateFilter, inRange } from "./DateFilter";
 import { entryPhone, showPhone } from "./contacts";
@@ -112,6 +113,8 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
   /* holds the entries themselves: they are gone from the store while the dialog fades out */
   const [del, setDel] = useState<{ open: boolean; all: BookEntry[] }>({ open: false, all: [] });
 
+  const [view, setView] = useState<{ open: boolean; all: BookEntry[] }>({ open: false, all: [] });
+
   const def = tabs[tab];
   const q = search.trim().toLowerCase();
   const mine = entries.filter((e) => e.section === section);
@@ -188,6 +191,7 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
                       <td className={cn("px-3 py-3 sticky right-0 bg-card group-hover:bg-zinc-50", groupOf && "align-top")}>
                         <div className="flex items-center justify-end gap-1.5">
                           {rowAction?.(e)}
+                          <button aria-label={`View ${e.party}`} title="View details" onClick={() => setView({ open: true, all: groupOf?.(e) ?? [e] })} className="h-8 w-8 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted"><Eye className="h-3.5 w-3.5" /></button>
                           {locked ? (
                             <span title={locked} className="h-8 px-2 flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap"><Lock className="h-3 w-3" /> Locked</span>
                           ) : (
@@ -215,6 +219,8 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
         title={!form.editing ? formDef.addTitle : typeof formDef.editTitle === "string" ? formDef.editTitle : formDef.editTitle(form.editing)} subtitle={formDef.subtitle} saveLabel={form.editing ? "Save changes" : "Save"}>
         <formDef.Form key={form.n} editing={form.editing} stock={form.stock} onDone={closeForm} />
       </FormModal>
+
+      <EntryDetails open={view.open} all={view.all} icon={icon} onClose={() => setView((v) => ({ ...v, open: false }))} />
 
       <AppModal open={del.open} onClose={() => setDel((d) => ({ ...d, open: false }))} maxWidth="sm:max-w-[400px]" headerBg="bg-red-50"
         icon={<div className="h-10 w-10 rounded-xl flex items-center justify-center bg-red-100 text-red-600"><Trash2 className="h-5 w-5" /></div>}

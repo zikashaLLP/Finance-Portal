@@ -33,6 +33,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
   const [date, setDate] = useState(editing?.date ?? todayISO());
   const [payment, setPayment] = useState<Payment>(editing?.payment ?? "Cash");
   const [note, setNote] = useState(editing?.note ?? "");
+  const [ledger, setLedger] = useState<"price" | "gold">(editing?.ledger ?? "price");
   const boardRate = useBoardRate("purchase");
   const set = (id: string, patch: Partial<ItemRow>) => setRows((all) => all.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
@@ -66,7 +67,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
     }
     if (locked.length && date !== editing?.date) return `The date can't be changed, because ${locked[0].item} is already ${statusOf(locked[0]).toLowerCase()}.`;
     const shared = {
-      date, party: c.party, phone: c.clean, payment, note: note.trim(),
+      date, party: c.party, phone: c.clean, payment, ledger, note: note.trim(),
       createdAt: editing?.createdAt ?? new Date().toISOString(),
       lot: editing?.lot ?? lastLot + 1,
     };
@@ -114,7 +115,7 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
                   className="h-10 w-11 shrink-0 rounded-lg border border-border text-sm font-semibold hover:bg-muted">{l.row.unit}</button>
               </div>
             </Field>
-            <Field label="Net weight">
+            <Field label="Net weight" hint={l.net > 0 && l.purity > 0 ? `Fine gold ${fmtW(r3(fine(l.net, l.purity)))}` : undefined}>
               <p className={cn("h-10 px-3 rounded-lg bg-muted flex items-center text-sm font-semibold tabular-nums", l.gross > 0 && l.net <= 0 && "text-red-600")}>{l.gross > 0 ? fmtW(l.net) : "—"}</p>
             </Field>
           </div>
@@ -124,6 +125,9 @@ export function OldPurchaseForm({ editing, onDone }: FormProps) {
       ))}
       <button type="button" onClick={() => setRows([...rows, newItem()])} className="flex items-center gap-1 text-xs font-semibold hover:underline"><Plus className="h-3.5 w-3.5" /> Add another item</button>
       <PaymentField value={payment} onChange={setPayment} />
+      <Field label="Record in client ledger as">
+        <Toggle<"price" | "gold"> value={ledger} onChange={setLedger} options={[{ value: "price", label: `Amount${total > 0 ? ` (${fmtINR(total)})` : ""}` }, { value: "gold", label: `Fine gold${fineIn > 0 ? ` (${fmtW(r3(fineIn))})` : ""}` }]} />
+      </Field>
       <Field label="Note (optional)"><Text label="Note" value={note} onChange={setNote} placeholder="e.g. Stones removed" /></Field>
     </FormBody>
   );
@@ -342,6 +346,7 @@ export function ReceiveMeltForm({ melt, onDone }: { melt: Melt; onDone: () => vo
   const [date, setDate] = useState(todayISO());
   const [weight, setWeight] = useState("");
   const [purity, setPurity] = useState("999");
+  const [note, setNote] = useState("");
   const w = r3(Number(weight) || 0);
   const p = toPurity(purity);
   const loss = melt.inFine - fine(w, p);
@@ -351,7 +356,7 @@ export function ReceiveMeltForm({ melt, onDone }: { melt: Melt; onDone: () => vo
     if (p <= 0 || p > 1000) return "Enter a purity between 1 and 1000.";
     if (w > melt.inWeight + EPS) return "You can't get more gold back than the weight you gave.";
     if (date < melt.date) return `The date can't be before ${formatDate(melt.date)}, when it was given.`;
-    const err = receiveMelt(melt.id, { date, weight: w, purity: p });
+    const err = receiveMelt(melt.id, { date, weight: w, purity: p, note: note.trim() });
     if (err) return err;
     toast.success(`${fmtW(w)} added to available gold`, {
       description: `Received from ${melt.karigar}`,
@@ -376,6 +381,7 @@ export function ReceiveMeltForm({ melt, onDone }: { melt: Melt; onDone: () => vo
         <Field label="Received on"><DateField value={date} onChange={setDate} max={todayISO()} /></Field>
       </div>
       <Field label="Purity after melting"><PurityPick value={purity} onChange={setPurity} presets={PURE_PRESETS} /></Field>
+      <Field label="Note (optional)"><Text label="Note" value={note} onChange={setNote} placeholder="e.g. Some stones were still in it" /></Field>
       {w > 0 && loss < -EPS && <p className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2">This is more fine gold than estimated from the purities. Check the weight and purity before saving.</p>}
       {w > 0 && loss / melt.inFine > 0.03 && <p className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2">The loss is above 3%. Check the weight before saving.</p>}
     </FormBody>

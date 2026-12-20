@@ -8,7 +8,7 @@ import { useGoldBook } from "../book/GoldBook";
 import { OldIssueForm, OldPurchaseForm, OldSellForm, ReceiveMeltForm, STOCK_NAME, SendMeltForm, itemLabels, meltItems } from "../book/forms/OldGoldForms";
 import { FormModal } from "../book/forms/parts";
 import { SectionPage, StockCard, amountCol, dateCol, noteCol, partyCol, purityCol, typeCol, weightCol, type Column, type TabDef } from "../book/SectionPage";
-import { fine, lotName, type BookEntry, type Melt, type OldItem, type Tab } from "../book/model";
+import { avgPurity, fine, lotName, r3, type BookEntry, type Melt, type OldItem, type Tab } from "../book/model";
 
 const STATUS: Record<OldItem["status"], string> = {
   "In stock": "bg-amber-50 text-amber-800", "With karigar": "bg-sky-50 text-sky-700", Melted: "bg-violet-50 text-violet-700", Sold: "bg-rose-50 text-rose-700", Issued: "bg-orange-50 text-orange-700",
@@ -47,6 +47,7 @@ export default function OldGoldPage() {
   const grossCol: Column = { head: "Gross", right: true, cell: (e) => lines(e, (x) => fmtW(x.gross ?? x.weight), (all) => fmtW(add(all, (x) => x.gross ?? x.weight))) };
   const netCol: Column = { head: "Net", right: true, text: (e) => lotOf(e).map((x) => fmtW(x.weight)).join(" "), cell: (e) => lines(e, (x) => <span className="font-semibold">{fmtW(x.weight)}</span>, (all) => fmtW(add(all, (x) => x.weight))) };
   const lotPurityCol: Column = { head: "Purity", text: (e) => lotOf(e).map((x) => purityLabel(x.purity)).join(" "), cell: (e) => lines(e, (x) => purityLabel(x.purity)) };
+  const fineCol: Column = { head: "Fine gold", right: true, cell: (e) => lines(e, (x) => fmtW(r3(fine(x.weight, x.purity))), (all) => fmtW(r3(add(all, (x) => fine(x.weight, x.purity))))) };
   const lotAmountCol: Column = {
     head: "Amount", right: true, text: (e) => String(add(lotOf(e), (x) => x.amount + x.gst)),
     cell: (e) => <>{lines(e, (x) => <span className={lotOf(e).length > 1 ? "" : "font-semibold"}>{fmtINR(x.amount + x.gst)}</span>, (all) => fmtINR(add(all, (x) => x.amount + x.gst)))}<p className="text-[11px] text-muted-foreground whitespace-nowrap">{e.payment}{e.gst ? " · with GST" : ""}</p></>,
@@ -63,7 +64,7 @@ export default function OldGoldPage() {
 
   const tabs: Record<Tab, TabDef> = {
     purchase: {
-      columns: [lotCol, partyCol("Customer"), itemCol, grossCol, netCol, lotPurityCol, lotAmountCol, statusCol],
+      columns: [lotCol, partyCol("Customer"), itemCol, grossCol, netCol, lotPurityCol, fineCol, lotAmountCol, statusCol],
       Form: OldPurchaseForm, addLabel: "Add purchase", addTitle: "Purchase old gold", editTitle: (e) => `Edit lot ${lotName(e.lot)}`, subtitle: "One lot for the customer, with one or more items",
     },
     sell: {
@@ -130,7 +131,7 @@ export default function OldGoldPage() {
               <h3 className="text-xs font-semibold text-muted-foreground">With karigar</h3>
               <ul className="divide-y divide-border">
                 {out.map((m) => (
-                  <MeltRow key={m.id} title={fmtW(m.inWeight)} items={meltItems(m, items)} meta={[m.karigar, `given ${formatDate(m.date)}`, m.note]}>
+                  <MeltRow key={m.id} title={<>{fmtW(m.inWeight)} <Purity p={avgPurity(m.inWeight, m.inFine)} /></>} items={meltItems(m, items)} meta={[m.karigar, `given ${formatDate(m.date)}`, m.note]}>
                     <button onClick={() => { const err = cancelMelt(m.id); if (err) toast.error(err); else toast.success("Melting cancelled", { description: "The items are back in old gold stock." }); }} className={SMALL}>Cancel melting</button>
                     <button onClick={() => openReceive(m)} className="h-8 px-3 rounded-lg bg-foreground text-background text-xs font-semibold whitespace-nowrap">Receive</button>
                   </MeltRow>
@@ -146,8 +147,8 @@ export default function OldGoldPage() {
                   const r = m.received!;
                   const loss = m.inFine - fine(r.weight, r.purity);
                   return (
-                    <MeltRow key={m.id} title={<>{fmtW(m.inWeight)} → {fmtW(r.weight)} <span className="font-normal text-muted-foreground">({purityLabel(r.purity)})</span></>} items={meltItems(m, items)}
-                      meta={[m.karigar || "Karigar not recorded", `received ${formatDate(r.date)}`, `${loss < 0 ? "extra" : "loss"} ${fmtW(Math.abs(loss))}`, m.note]}>
+                    <MeltRow key={m.id} title={<>{fmtW(m.inWeight)} <Purity p={avgPurity(m.inWeight, m.inFine)} /> → {fmtW(r.weight)} <Purity p={r.purity} /></>} items={meltItems(m, items)}
+                      meta={[m.karigar || "Karigar not recorded", `received ${formatDate(r.date)}`, `${loss < 0 ? "extra" : "loss"} ${fmtW(Math.abs(loss))}`, m.note, r.note ?? ""]}>
                       <button onClick={() => { const err = receiveMelt(m.id, null); if (err) toast.error("Can't undo this melt", { description: `${err} Some of it has already been sold or issued.` }); else toast.success("Receipt undone", { description: "The gold is back with the karigar." }); }} className={SMALL}><Undo2 className="h-3.5 w-3.5" /> Undo</button>
                     </MeltRow>
                   );
@@ -163,6 +164,8 @@ export default function OldGoldPage() {
 
 const CARD_BTN = "h-7 px-3 rounded-lg border border-border text-xs font-semibold hover:bg-muted disabled:opacity-40 disabled:pointer-events-none";
 const SMALL = "flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border text-xs font-medium hover:bg-muted whitespace-nowrap";
+
+const Purity = ({ p }: { p: number }) => <span className="font-normal text-muted-foreground">({purityLabel(p)})</span>;
 
 function MeltRow({ title, items, meta, children }: { title: React.ReactNode; items: string; meta: string[]; children: React.ReactNode }) {
   return (

@@ -37,6 +37,7 @@ export interface BookEntry {
   lot?: number;       // old gold purchases: one lot per customer visit, holding one or more items
   item?: string;      // e.g. "22K chain"
   gross?: number;     // weight as brought in
+  ledger?: "price" | "gold"; // what goes in the client ledger; price when not set
   stock?: OldStock;   // which old gold stock a sale / issue / return touches
   itemIds?: string[]; // mixed old gold: the items that left
   /* coins */
@@ -55,7 +56,7 @@ export interface Melt {
   note: string;
   received?: MeltResult;
 }
-export interface MeltResult { date: string; weight: number; purity: number }
+export interface MeltResult { date: string; weight: number; purity: number; note?: string }
 
 export interface Opening {
   date: string;
