@@ -24,6 +24,9 @@ import {
   Landmark,
   Flame,
   Coins,
+  ShieldAlert,
+  History,
+  RotateCcw,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -40,6 +43,12 @@ const STOCK_SUB_ITEMS: NavItem[] = [
   { name: "Gold",    icon: Gem,     path: "/stock/gold"    },
   { name: "Diamond", icon: Diamond, path: "/stock/diamond" },
   { name: "Silver",  icon: Medal,   path: "/stock/silver"  },
+];
+
+const AUDIT_SUB_ITEMS: NavItem[] = [
+  { name: "Deletion Audit", icon: ShieldAlert, path: "/audit/deletions" },
+  { name: "Import History", icon: History,     path: "/audit/imports"   },
+  { name: "Restore Items",  icon: RotateCcw,   path: "/audit/restore"   },
 ];
 
 const SETTINGS_SUB_ITEMS: NavItem[] = [
@@ -216,7 +225,9 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
           <NavGroup name="Gold Management" icon={Gem} root="/gold" items={GOLD_SUB_ITEMS} {...row} />
           {NAV_ITEMS.slice(0, 2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Stock Management" icon={Package} root="/stock" items={STOCK_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(2, 6).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Audit" icon={ShieldAlert} root="/audit" items={AUDIT_SUB_ITEMS} {...row} />
+          {NAV_ITEMS.slice(6).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Settings" icon={Settings} root="/settings" items={SETTINGS_SUB_ITEMS} {...row} />
         </nav>
       </div>

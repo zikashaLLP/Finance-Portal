@@ -9,6 +9,9 @@ import KarigarManagement from "../../modules/karigar/pages/KarigarManagement";
 import GoldStockPage from "../../modules/stock/pages/GoldStockPage";
 import DiamondStockPage from "../../modules/stock/pages/DiamondStockPage";
 import SilverStockPage from "../../modules/stock/pages/SilverStockPage";
+import DeletionAudit from "../../modules/audit/pages/DeletionAudit";
+import ImportHistory from "../../modules/audit/pages/ImportHistory";
+import RestoreItems from "../../modules/audit/pages/RestoreItems";
 import Dashboard from "../../modules/dashboard/pages/Dashboard";
 import Reports from "../../modules/reports/pages/Reports";
 import SalesManagement from "../../modules/sales/pages/SalesManagement";
@@ -99,6 +102,28 @@ export default function AppRouter() {
         <Route path="/stock/silver">
           <MainLayout>
             <SilverStockPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/audit">
+          <Redirect to="/audit/deletions" />
+        </Route>
+
+        <Route path="/audit/deletions">
+          <MainLayout>
+            <DeletionAudit />
+          </MainLayout>
+        </Route>
+
+        <Route path="/audit/imports">
+          <MainLayout>
+            <ImportHistory />
+          </MainLayout>
+        </Route>
+
+        <Route path="/audit/restore">
+          <MainLayout>
+            <RestoreItems />
           </MainLayout>
         </Route>
 
