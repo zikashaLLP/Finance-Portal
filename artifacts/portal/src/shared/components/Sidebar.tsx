@@ -36,6 +36,12 @@ const GOLD_SUB_ITEMS: NavItem[] = [
   { name: "Gold Coins", icon: Coins, path: "/gold/coins" },
 ];
 
+const STOCK_SUB_ITEMS: NavItem[] = [
+  { name: "Gold",    icon: Gem,     path: "/stock/gold"    },
+  { name: "Diamond", icon: Diamond, path: "/stock/diamond" },
+  { name: "Silver",  icon: Medal,   path: "/stock/silver"  },
+];
+
 const SETTINGS_SUB_ITEMS: NavItem[] = [
   { name: "Branch Management",   icon: Building2, path: "/settings/branches" },
   { name: "Team Management",    icon: UserCog,   path: "/settings/team"     },
@@ -47,7 +53,6 @@ const SETTINGS_SUB_ITEMS: NavItem[] = [
 const NAV_ITEMS: NavItem[] = [
   { name: "Silver Management",   icon: Medal,           path: "/silver"    },
   { name: "Diamond Management",  icon: Diamond,         path: "/diamond"   },
-  { name: "Stock Management",    icon: Package,         path: "/stock"     },
   { name: "Purchase",            icon: ShoppingBag,     path: "/purchase"  },
   { name: "Sales",               icon: ShoppingCart,    path: "/sales"     },
   { name: "Karigar",             icon: Hammer,          path: "/karigar"   },
@@ -209,7 +214,9 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
         <nav className="space-y-0.5">
           <NavLink item={{ name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" }} {...row} />
           <NavGroup name="Gold Management" icon={Gem} root="/gold" items={GOLD_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(0, 2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Stock Management" icon={Package} root="/stock" items={STOCK_SUB_ITEMS} {...row} />
+          {NAV_ITEMS.slice(2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Settings" icon={Settings} root="/settings" items={SETTINGS_SUB_ITEMS} {...row} />
         </nav>
       </div>

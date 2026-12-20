@@ -6,7 +6,9 @@ import OldGoldPage from "../../modules/gold/pages/OldGoldPage";
 import GoldCoinsPage from "../../modules/gold/pages/GoldCoinsPage";
 import SilverManagement from "../../modules/silver/pages/SilverManagement";
 import KarigarManagement from "../../modules/karigar/pages/KarigarManagement";
-import StockManagement from "../../modules/stock/pages/StockManagement";
+import GoldStockPage from "../../modules/stock/pages/GoldStockPage";
+import DiamondStockPage from "../../modules/stock/pages/DiamondStockPage";
+import SilverStockPage from "../../modules/stock/pages/SilverStockPage";
 import Dashboard from "../../modules/dashboard/pages/Dashboard";
 import Reports from "../../modules/reports/pages/Reports";
 import SalesManagement from "../../modules/sales/pages/SalesManagement";
@@ -79,8 +81,24 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/stock">
+          <Redirect to="/stock/gold" />
+        </Route>
+
+        <Route path="/stock/gold">
           <MainLayout>
-            <StockManagement />
+            <GoldStockPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/stock/diamond">
+          <MainLayout>
+            <DiamondStockPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/stock/silver">
+          <MainLayout>
+            <SilverStockPage />
           </MainLayout>
         </Route>
 
