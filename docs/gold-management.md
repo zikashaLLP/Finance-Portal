@@ -55,12 +55,13 @@ Old gold has five tabs: **Purchase · Sell · Issue · Melting · Melted**. Ever
 - **Fine gold** (net weight × purity) is worked out for each item.
 - **Record in client ledger as:** the amount (₹) or the fine gold (g). The choice is saved, but nothing is posted yet, because the ledger is not connected.
 - The **mobile number is required** here.
+- The Purchase tab keeps **every lot ever bought**, as the record of what was bought and paid. It has no status column: where each item went is shown in the Melting, Melted and Sell tabs, and in View details.
 
 ### Melting
 
 1. **Send for melting:** from the In melting card, the Melting or Melted tab, or the fire icon on a purchase row. Choose the karigar and tick the old gold items. They leave Old gold stock and move to **In melting**.
 2. **Melting tab:** everything with a karigar now: date sent, karigar, items, weight, purity, fine gold. Each row has **Receive** and **Cancel**.
-3. **Receive:** enter the pure gold weight and purity that came back. It is added to **Available gold** and the row moves to the Melted tab.
+3. **Receive** (only in the Melting tab): enter the pure gold weight and purity that came back. It is added to **Available gold** and the row moves to the Melted tab.
 4. **Melted tab:** finished melts: received date, karigar, items, weight given and received, and the loss or extra gold. **Undo** puts it back in the Melting tab, unless that gold has already been sold or issued.
 
 The app shows the melting loss, and a warning when the loss is above 3%. The warning does not stop saving.

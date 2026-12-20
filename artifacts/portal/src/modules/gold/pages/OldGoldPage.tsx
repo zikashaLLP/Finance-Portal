@@ -8,11 +8,7 @@ import { useGoldBook } from "../book/GoldBook";
 import { OldIssueForm, OldPurchaseForm, OldSellForm, ReceiveMeltForm, STOCK_NAME, SendMeltForm, itemLabels, meltItems } from "../book/forms/OldGoldForms";
 import { FormModal } from "../book/forms/parts";
 import { SectionPage, StockCard, amountCol, dateCol, noteCol, partyCol, purityCol, typeCol, weightCol, type Column, type ExtraTab, type TabDef } from "../book/SectionPage";
-import { avgPurity, fine, lotName, r3, type BookEntry, type Melt, type OldItem, type Tab } from "../book/model";
-
-const STATUS: Record<OldItem["status"], string> = {
-  "In stock": "bg-amber-50 text-amber-800", "With karigar": "bg-sky-50 text-sky-700", Melted: "bg-violet-50 text-violet-700", Sold: "bg-rose-50 text-rose-700", Issued: "bg-orange-50 text-orange-700",
-};
+import { avgPurity, fine, lotName, r3, type BookEntry, type Melt, type Tab } from "../book/model";
 
 export default function OldGoldPage() {
   const { entries, stocks, items, melts, cancelMelt, receiveMelt } = useGoldBook();
@@ -52,10 +48,6 @@ export default function OldGoldPage() {
     head: "Amount", right: true, text: (e) => String(add(lotOf(e), (x) => x.amount + x.gst)),
     cell: (e) => <>{lines(e, (x) => <span className={lotOf(e).length > 1 ? "" : "font-semibold"}>{fmtINR(x.amount + x.gst)}</span>, (all) => fmtINR(add(all, (x) => x.amount + x.gst)))}<p className="text-[11px] text-muted-foreground whitespace-nowrap">{e.payment}{e.gst ? " · with GST" : ""}</p></>,
   };
-  const statusCol: Column = {
-    head: "Status", text: (e) => lotOf(e).map((x) => item(x)?.status ?? "").join(" "),
-    cell: (e) => lines(e, (x) => { const st = item(x)?.status; return st ? <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", STATUS[st])}>{st}</span> : null; }),
-  };
   const names = (e: BookEntry) => e.item ?? itemLabels(e.itemIds ?? [], items);
   const fromCol: Column = {
     head: "Stock", text: (e) => `${STOCK_NAME[e.stock ?? "mixed"]} ${names(e)}`,
@@ -64,7 +56,7 @@ export default function OldGoldPage() {
 
   const tabs: Record<Tab, TabDef> = {
     purchase: {
-      columns: [lotCol, partyCol("Bought from"), itemCol, grossCol, netCol, lotPurityCol, fineCol, lotAmountCol, statusCol],
+      columns: [lotCol, partyCol("Bought from"), itemCol, grossCol, netCol, lotPurityCol, fineCol, lotAmountCol],
       Form: OldPurchaseForm, addLabel: "Add purchase", addTitle: "Purchase old gold", editTitle: (e) => `Edit lot ${lotName(e.lot)}`, subtitle: "One lot for the customer, with one or more items",
     },
     sell: {
@@ -168,15 +160,9 @@ export default function OldGoldPage() {
         groupOf={lotOf}
         rowAction={(e) => {
           if (e.kind !== "purchase") return null;
-          const lot = lotOf(e).map(item);
-          const ready = lot.filter((i) => i?.status === "In stock").map((i) => i!.id);
-          const sent = out.filter((m) => lot.some((i) => i?.usedBy === m.id));
-          return (
-            <>
-              {sent.map((m) => <button key={m.id} aria-label={`Receive ${lotName(e.lot)}`} onClick={() => openReceive(m)} className="h-8 px-2.5 rounded-md border border-sky-200 text-sky-700 text-xs font-semibold hover:bg-sky-50">Receive</button>)}
-              {ready.length > 0 && <button aria-label={`Melt ${lotName(e.lot)}`} title="Send for melting" onClick={() => openMelt(ready)} className="h-8 w-8 flex items-center justify-center rounded-md border border-violet-200 text-violet-700 hover:bg-violet-50"><Flame className="h-3.5 w-3.5" /></button>}
-            </>
-          );
+          /* shortcut: send this lot's items that are still in stock. Receiving is done in the Melting tab. */
+          const ready = lotOf(e).map(item).filter((i) => i?.status === "In stock").map((i) => i!.id);
+          return ready.length > 0 && <button aria-label={`Melt ${lotName(e.lot)}`} title="Send for melting" onClick={() => openMelt(ready)} className="h-8 w-8 flex items-center justify-center rounded-md border border-violet-200 text-violet-700 hover:bg-violet-50"><Flame className="h-3.5 w-3.5" /></button>;
         }}
         lock={(e) => e.kind === "purchase" && lotOf(e).every((x) => item(x)?.status !== "In stock") ? "Nothing in this lot is in stock any more. Undo the melt or sale first to change it." : null}
       />
