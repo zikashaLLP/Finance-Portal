@@ -8,7 +8,7 @@ import { fmtINR, fmtW, purityLabel } from "../lib/goldCalc";
 import { useGoldBook } from "./GoldBook";
 import { EntryDetails } from "./EntryDetails";
 import { FormModal, type FormProps } from "./forms/parts";
-import { ALL_DATES, DateFilter, inRange } from "./DateFilter";
+import { ALL_DATES, DateFilter, inRange, type DateRange } from "./DateFilter";
 import { entryPhone, showPhone } from "./contacts";
 import { isIn, lotName, r3, tabOf, type BookEntry, type OldStock, type Section, type Tab } from "./model";
 
@@ -21,6 +21,9 @@ export interface TabDef {
   editTitle: string | ((e: BookEntry) => string);
   subtitle: string;
 }
+
+/** A tab that isn't a list of entries, e.g. melting in Old Gold. It gets the same search and date filter. */
+export interface ExtraTab { id: string; label: string; count?: number; render: (filter: { q: string; range: DateRange }) => React.ReactNode; action?: React.ReactNode }
 
 const TABS: { id: Tab; label: string }[] = [{ id: "purchase", label: "Purchase" }, { id: "sell", label: "Sell" }, { id: "issue", label: "Issue" }];
 const TONE: Record<Tab, string> = { purchase: "bg-emerald-50", sell: "bg-rose-50", issue: "bg-orange-50" };
@@ -89,13 +92,14 @@ function describe(all: BookEntry[]) {
   return [all[0].party, what, fmtW(r3(all.reduce((t, e) => t + e.weight, 0))), formatDate(all[0].date)].filter(Boolean).join(" · ");
 }
 
-export function SectionPage({ section, icon, cards, tabs, extra, rowAction, groupOf, lock }: {
+export function SectionPage({ section, icon, cards, tabs, extraTabs = [], rowAction, groupOf, lock }: {
   section: Section;
   icon: React.ReactNode;
-  cards: (add: (tab: Tab, stock?: OldStock) => void) => React.ReactNode;
+  /** `show` switches to a tab, e.g. one of the extra tabs. */
+  cards: (add: (tab: Tab, stock?: OldStock) => void, show: (tab: string) => void) => React.ReactNode;
   tabs: Record<Tab, TabDef>;
-  /** Extra button beside Add, e.g. Melt. */
-  extra?: (tab: Tab) => React.ReactNode;
+  /** Tabs after Purchase, Sell and Issue. */
+  extraTabs?: ExtraTab[];
   rowAction?: (e: BookEntry) => React.ReactNode;
   /** Entries shown and deleted as one row (an old gold lot). The first one stands for the row. */
   groupOf?: (e: BookEntry) => BookEntry[];
@@ -103,7 +107,9 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
   lock?: (e: BookEntry) => string | null;
 }) {
   const { entries, saveEntries } = useGoldBook();
-  const [tab, setTab] = useState<Tab>("purchase");
+  const [current, setTab] = useState<string>("purchase");
+  const other = extraTabs.find((t) => t.id === current) ?? null;
+  const tab: Tab = other ? "purchase" : (current as Tab); // the entry tab behind an extra one, so the code below stays simple
   const [search, setSearch] = useState("");
   const [range, setRange] = useState(ALL_DATES); // stays on when the tab changes
   const [page, setPage] = useState(1);
@@ -128,6 +134,7 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
 
   const openForm = (editing: BookEntry | null) => setForm((f) => ({ open: true, tab, editing, n: f.n + 1 }));
   /* from a stock card: show the matching tab too, so the new entry is in view */
+  const show = (to: string) => { setTab(to); setPage(1); setSearch(""); };
   const add = (to: Tab, stock?: OldStock) => {
     setTab(to); setPage(1); setSearch("");
     setForm((f) => ({ open: true, tab: to, editing: null, stock, n: f.n + 1 }));
@@ -147,15 +154,16 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
 
   return (
     <div className="h-full overflow-y-auto no-scrollbar px-8 pt-6 pb-8 space-y-6">
-      <div className="flex flex-wrap gap-4">{cards(add)}</div>
+      <div className="flex flex-wrap gap-4">{cards(add, show)}</div>
 
       <div className="space-y-4">
         <div className="flex items-center gap-3 flex-wrap">
           <div role="tablist" className="flex items-center gap-1 bg-zinc-200 rounded-xl p-1">
-            {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setPage(1); setSearch(""); }}
-                className={cn("px-5 py-1.5 text-sm font-medium rounded-lg transition-colors", tab === t.id ? "bg-white text-foreground shadow-sm" : "text-zinc-600 hover:text-foreground")}>
+            {[...TABS, ...extraTabs].map((t) => (
+              <button key={t.id} role="tab" aria-selected={current === t.id} onClick={() => show(t.id)}
+                className={cn("flex items-center gap-1.5 px-5 py-1.5 text-sm font-medium rounded-lg transition-colors", current === t.id ? "bg-white text-foreground shadow-sm" : "text-zinc-600 hover:text-foreground")}>
                 {t.label}
+                {"count" in t && !!t.count && <span className="text-[11px] font-semibold min-w-5 h-5 px-1.5 rounded-full bg-zinc-900/10 flex items-center justify-center">{t.count}</span>}
               </button>
             ))}
           </div>
@@ -166,13 +174,13 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
           </div>
           <DateFilter value={range} onChange={(r) => { setRange(r); setPage(1); }} />
           <div className="flex items-center gap-2 ml-auto">
-            {extra?.(tab)}
-            <button onClick={() => openForm(null)} className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 whitespace-nowrap">
+            {other ? other.action : <button onClick={() => openForm(null)} className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 whitespace-nowrap">
               <Plus className="h-4 w-4" /> {def.addLabel}
-            </button>
+            </button>}
           </div>
         </div>
 
+        {other ? other.render({ q, range }) : <>
         <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm tabular-nums">
@@ -213,6 +221,7 @@ export function SectionPage({ section, icon, cards, tabs, extra, rowAction, grou
           </div>
         </div>
         {rows.length > PAGE && <Pagination page={at} totalPages={pages} onPageChange={setPage} totalItems={rows.length} pageSize={size} onPageSizeChange={(s) => { setSize(s); setPage(1); }} itemLabel="entries" />}
+        </>}
       </div>
 
       <FormModal open={form.open} onClose={closeForm} icon={icon} tone={TONE[form.tab]}

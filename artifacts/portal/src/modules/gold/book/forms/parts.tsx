@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AppModal } from "@/shared/components/AppModal";
+import { X } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn, todayISO } from "@/lib/utils";
 import { useGoldStore } from "../../store/GoldStore";
 import { boardRatePerGram, fmtINR, normalizePurity } from "../../lib/goldCalc";
@@ -13,24 +14,34 @@ const FORM_ID = "gold-book-form";
 /** `stock`: the old gold stock to start with, when the form is opened from a stock card. */
 export interface FormProps { editing: BookEntry | null; onDone: () => void; stock?: OldStock }
 
-/** Modal frame: the form body mounts when it opens, so it always starts fresh. */
+/** Side panel from the right: the form body mounts when it opens, so it always starts fresh. */
 export function FormModal({ open, onClose, icon, tone, title, subtitle, saveLabel, children }: {
   open: boolean; onClose: () => void; icon: React.ReactNode; tone: string; title: string; subtitle: string; saveLabel: string; children: React.ReactNode;
 }) {
   return (
-    <AppModal
-      open={open} onClose={onClose} title={title} subtitle={subtitle} maxWidth="sm:max-w-[560px]" headerBg={tone}
-      icon={<div className="h-10 w-10 rounded-xl flex items-center justify-center bg-white/80 text-foreground shrink-0">{icon}</div>}
-      primaryLabel={saveLabel} onPrimary={() => {}}
-      footer={
-        <div className="px-6 py-3.5 border-t border-border flex items-center justify-end gap-2.5 bg-card">
+    <Sheet open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <SheetContent side="right" className="p-0 gap-0 w-full sm:max-w-[620px] flex flex-col bg-card border-l border-border [&>button]:hidden">
+        <div className={cn("px-6 pt-5 pb-4 shrink-0", tone)}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl flex items-center justify-center bg-white/80 text-foreground shrink-0">{icon}</div>
+              <div>
+                <SheetTitle className="text-[15px] font-semibold leading-tight text-foreground">{title}</SheetTitle>
+                <SheetDescription className="mt-1 text-[11px] text-muted-foreground">{subtitle}</SheetDescription>
+              </div>
+            </div>
+            <button type="button" aria-label="Close" onClick={onClose} className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-black/10 transition-colors mt-0.5 shrink-0">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+        <div className="px-6 py-3.5 border-t border-border flex items-center justify-end gap-2.5 bg-card shrink-0">
           <button type="button" onClick={onClose} className="h-9 px-4 rounded-[10px] border border-border text-sm font-medium hover:bg-muted">Cancel</button>
           <button type="submit" form={FORM_ID} className="h-9 px-5 rounded-[10px] bg-foreground text-background text-sm font-semibold hover:bg-foreground/90">{saveLabel}</button>
         </div>
-      }
-    >
-      {children}
-    </AppModal>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -39,8 +50,8 @@ export function FormBody({ onSave, summary, children }: { onSave: () => string |
   const [error, setError] = useState<string | null>(null);
   const clear = () => setError(null); // any change makes the last error out of date
   return (
-    <form id={FORM_ID} noValidate onInput={clear} onClick={clear} onSubmit={(e) => { e.preventDefault(); setError(onSave()); }} className="flex flex-col max-h-[68vh]">
-      <div className="px-6 py-4 space-y-4 overflow-y-auto">{children}</div>
+    <form id={FORM_ID} noValidate onInput={clear} onClick={clear} onSubmit={(e) => { e.preventDefault(); setError(onSave()); }} className="flex flex-col flex-1 min-h-0">
+      <div className="flex-1 min-h-0 px-6 py-4 space-y-4 overflow-y-auto">{children}</div>
       {(summary || error) && (
         <div className="px-6 py-3 border-t border-border space-y-2">
           {summary && (
