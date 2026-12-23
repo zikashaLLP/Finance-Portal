@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Gem,
@@ -29,7 +29,9 @@ import {
   ShieldAlert,
   History,
   RotateCcw,
-} from "lucide-react";
+  Layers,
+  ArrowLeftRight,
+  Crown, BookOpen } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +43,30 @@ const GOLD_SUB_ITEMS: NavItem[] = [
   { name: "Gold Coins", icon: Coins, path: "/gold/coins" },
 ];
 
+const SILVER_SUB_ITEMS: NavItem[] = [
+  { name: "Pure Silver",  icon: Medal, path: "/silver/pure"  },
+  { name: "Old Silver",   icon: Flame, path: "/silver/old"   },
+  { name: "Silver Coins", icon: Coins, path: "/silver/coins" },
+];
+
+const ACCOUNTS_SUB_ITEMS: NavItem[] = [
+  { name: "Ledger",  icon: BookOpen, path: "/accounts/ledger"  },
+  { name: "Account", icon: Landmark, path: "/accounts/account" },
+];
+
+const JEWELLERY_SUB_ITEMS: NavItem[] = [
+  { name: "Gold",    icon: Gem,     path: "/jewellery/gold"    },
+  { name: "Diamond", icon: Diamond, path: "/jewellery/diamond" },
+  { name: "Silver",  icon: Medal,   path: "/jewellery/silver"  },
+];
+
+const KARIGAR_SUB_ITEMS: NavItem[] = [
+  { name: "Work Orders",      icon: ClipboardList, path: "/karigar/work-orders"     },
+  { name: "Karigar Ledger",   icon: BookOpen,      path: "/karigar/ledger"          },
+  { name: "Diamond Returns",  icon: Diamond,       path: "/karigar/diamond-returns" },
+  { name: "Bulk Management",  icon: Layers,        path: "/karigar/bulk"            },
+];
+
 const STOCK_SUB_ITEMS: NavItem[] = [
   { name: "Gold",    icon: Gem,     path: "/stock/gold"    },
   { name: "Diamond", icon: Diamond, path: "/stock/diamond" },
@@ -48,9 +74,22 @@ const STOCK_SUB_ITEMS: NavItem[] = [
   { name: "Import",  icon: FileSpreadsheet, path: "/stock/import" },
 ];
 
+const REPORT_SUB_ITEMS = [
+  { name: "Gold Stock",      icon: Gem,           path: "/reports/gold-stock" },
+  { name: "Silver Stock",    icon: Medal,         path: "/reports/silver-stock" },
+  { name: "Melting",         icon: Flame,         path: "/reports/melting" },
+  { name: "Diamond Stock",   icon: Diamond,       path: "/reports/diamond-stock" },
+  { name: "Jewellery Stock", icon: Package,       path: "/reports/jewellery-stock" },
+  { name: "Stock Tally",     icon: ClipboardList, path: "/reports/stock-tally" },
+  { name: "Karigar",         icon: Hammer,        path: "/reports/karigar" },
+  { name: "Material",        icon: Layers,        path: "/reports/material" },
+  { name: "Transactions",    icon: ArrowLeftRight, path: "/reports/transactions" },
+];
+
 const DIAMOND_SUB_ITEMS = [
   { name: "Quality Tracking", icon: Gem,     path: "/diamond/quality" },
-  { name: "Orders",           icon: ClipboardList, path: "/diamond/orders" },
+  { name: "Sell",             icon: ShoppingCart,  path: "/diamond/sell" },
+  { name: "Purchase",         icon: ShoppingBag,   path: "/diamond/purchase" },
 ];
 
 const AUDIT_SUB_ITEMS: NavItem[] = [
@@ -68,12 +107,8 @@ const SETTINGS_SUB_ITEMS: NavItem[] = [
 ];
 
 const NAV_ITEMS: NavItem[] = [
-  { name: "Silver Management",   icon: Medal,           path: "/silver"    },
   { name: "Jewellery Purchase",  icon: ShoppingBag,     path: "/purchase"  },
   { name: "Jewellery Sales",     icon: ShoppingCart,    path: "/sales"     },
-  { name: "Karigar",             icon: Hammer,          path: "/karigar"   },
-  { name: "Reports",             icon: BarChart2,       path: "/reports"   },
-  { name: "Accounts",            icon: Wallet,          path: "/accounts"  },
   { name: "Client Management",   icon: Users,           path: "/settings/clients"  },
   { name: "Vendor Management",   icon: Truck,           path: "/settings/vendors"  },
 ];
@@ -113,6 +148,8 @@ function NavGroup({ name, icon: Icon, root, items, location, isExpanded, labelCl
 }) {
   const isInside = location.startsWith(root);
   const [open, setOpen] = useState(isInside);
+  /* open the group when a link lands on one of its pages */
+  useEffect(() => { if (isInside) setOpen(true); }, [isInside]);
   return (
     <div>
       <button
@@ -230,12 +267,16 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
         <nav className="space-y-0.5">
           <NavLink item={{ name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" }} {...row} />
           <NavGroup name="Gold Management" icon={Gem} root="/gold" items={GOLD_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(0, 1).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Silver Management" icon={Medal} root="/silver" items={SILVER_SUB_ITEMS} {...row} />
           <NavGroup name="Diamond Management" icon={Diamond} root="/diamond" items={DIAMOND_SUB_ITEMS} {...row} />
+          <NavGroup name="Jewellery Management" icon={Crown} root="/jewellery" items={JEWELLERY_SUB_ITEMS} {...row} />
           <NavGroup name="Stock Management" icon={Package} root="/stock" items={STOCK_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(1, 5).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(0, 2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Karigar Management" icon={Hammer} root="/karigar" items={KARIGAR_SUB_ITEMS} {...row} />
+          <NavGroup name="Reports" icon={BarChart2} root="/reports" items={REPORT_SUB_ITEMS} {...row} />
           <NavGroup name="Audit" icon={ShieldAlert} root="/audit" items={AUDIT_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(5).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Accounts" icon={Wallet} root="/accounts" items={ACCOUNTS_SUB_ITEMS} {...row} />
+          {NAV_ITEMS.slice(2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Settings" icon={Settings} root="/settings" items={SETTINGS_SUB_ITEMS} {...row} />
         </nav>
       </div>

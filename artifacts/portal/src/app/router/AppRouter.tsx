@@ -4,7 +4,10 @@ import Transactions from "../../modules/transactions/pages/Transactions";
 import PureGoldPage from "../../modules/gold/pages/PureGoldPage";
 import OldGoldPage from "../../modules/gold/pages/OldGoldPage";
 import GoldCoinsPage from "../../modules/gold/pages/GoldCoinsPage";
-import SilverManagement from "../../modules/silver/pages/SilverManagement";
+import SilverStockReport from "../../modules/reports/pages/SilverStockReport";
+import PureSilverPage from "../../modules/silver/pages/PureSilverPage";
+import OldSilverPage from "../../modules/silver/pages/OldSilverPage";
+import SilverCoinsPage from "../../modules/silver/pages/SilverCoinsPage";
 import KarigarManagement from "../../modules/karigar/pages/KarigarManagement";
 import GoldStockPage from "../../modules/stock/pages/GoldStockPage";
 import DiamondStockPage from "../../modules/stock/pages/DiamondStockPage";
@@ -14,11 +17,17 @@ import DeletionAudit from "../../modules/audit/pages/DeletionAudit";
 import ImportHistory from "../../modules/audit/pages/ImportHistory";
 import RestoreItems from "../../modules/audit/pages/RestoreItems";
 import Dashboard from "../../modules/dashboard/pages/Dashboard";
-import Reports from "../../modules/reports/pages/Reports";
+import { KarigarReportsPage, MaterialReportPage, StockTallyPage, TransactionReportsPage } from "../../modules/reports/pages/Reports";
+import GoldStockReport from "../../modules/reports/pages/GoldStockReport";
+import MeltingReport from "../../modules/reports/pages/MeltingReport";
+import DiamondStockReport from "../../modules/reports/pages/DiamondStockReport";
+import JewelleryStockReport from "../../modules/reports/pages/JewelleryStockReport";
 import SalesManagement from "../../modules/sales/pages/SalesManagement";
 import PurchaseManagement from "../../modules/purchase/pages/PurchaseManagement";
 import DiamondQualityTracking from "../../modules/diamond/pages/DiamondQualityTracking";
 import DiamondOrders from "../../modules/diamond/pages/DiamondOrders";
+import DiamondPurchase from "../../modules/diamond/pages/DiamondPurchase";
+import JewelleryOrders from "../../modules/jewellery/pages/JewelleryOrders";
 import ComingSoon from "../../pages/ComingSoon";
 import Accounts from "../../modules/accounts/pages/Accounts";
 
@@ -74,9 +83,19 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/silver">
-          <MainLayout>
-            <SilverManagement />
-          </MainLayout>
+          <Redirect to="/silver/pure" />
+        </Route>
+
+        <Route path="/silver/pure">
+          <MainLayout><PureSilverPage /></MainLayout>
+        </Route>
+
+        <Route path="/silver/old">
+          <MainLayout><OldSilverPage /></MainLayout>
+        </Route>
+
+        <Route path="/silver/coins">
+          <MainLayout><SilverCoinsPage /></MainLayout>
         </Route>
 
         <Route path="/diamond">
@@ -90,8 +109,34 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/diamond/orders">
+          <Redirect to="/diamond/sell" />
+        </Route>
+
+        <Route path="/diamond/sell">
           <MainLayout>
             <DiamondOrders />
+          </MainLayout>
+        </Route>
+
+        <Route path="/jewellery">
+          <Redirect to="/jewellery/gold" />
+        </Route>
+
+        <Route path="/jewellery/gold">
+          <MainLayout><JewelleryOrders key="gold" metal="gold" /></MainLayout>
+        </Route>
+
+        <Route path="/jewellery/diamond">
+          <MainLayout><JewelleryOrders key="diamond" metal="diamond" /></MainLayout>
+        </Route>
+
+        <Route path="/jewellery/silver">
+          <MainLayout><JewelleryOrders key="silver" metal="silver" /></MainLayout>
+        </Route>
+
+        <Route path="/diamond/purchase">
+          <MainLayout>
+            <DiamondPurchase />
           </MainLayout>
         </Route>
 
@@ -158,21 +203,91 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/karigar">
-          <MainLayout>
-            <KarigarManagement />
-          </MainLayout>
+          <Redirect to="/karigar/work-orders" />
+        </Route>
+
+        <Route path="/karigar/work-orders">
+          <MainLayout><KarigarManagement key="work-orders" tab="work-orders" /></MainLayout>
+        </Route>
+
+        <Route path="/karigar/ledger">
+          <MainLayout><KarigarManagement key="ledger" tab="ledger" /></MainLayout>
+        </Route>
+
+        <Route path="/karigar/diamond-returns">
+          <MainLayout><KarigarManagement key="diamond-returns" tab="diamond-returns" /></MainLayout>
+        </Route>
+
+        <Route path="/karigar/bulk">
+          <MainLayout><KarigarManagement key="bulk" tab="bulk" /></MainLayout>
         </Route>
 
         <Route path="/reports">
+          <Redirect to="/reports/gold-stock" />
+        </Route>
+
+        <Route path="/reports/silver-stock">
+          <MainLayout><SilverStockReport /></MainLayout>
+        </Route>
+
+        <Route path="/reports/gold-stock">
           <MainLayout>
-            <Reports />
+            <GoldStockReport />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/melting">
+          <MainLayout>
+            <MeltingReport />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/diamond-stock">
+          <MainLayout>
+            <DiamondStockReport />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/jewellery-stock">
+          <MainLayout>
+            <JewelleryStockReport />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/stock-tally">
+          <MainLayout>
+            <StockTallyPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/karigar">
+          <MainLayout>
+            <KarigarReportsPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/material">
+          <MainLayout>
+            <MaterialReportPage />
+          </MainLayout>
+        </Route>
+
+        <Route path="/reports/transactions">
+          <MainLayout>
+            <TransactionReportsPage />
           </MainLayout>
         </Route>
 
         <Route path="/accounts">
-          <MainLayout>
-            <Accounts />
-          </MainLayout>
+          <Redirect to="/accounts/ledger" />
+        </Route>
+
+        <Route path="/accounts/ledger">
+          <MainLayout><Accounts key="ledger" tab="ledger" /></MainLayout>
+        </Route>
+
+        <Route path="/accounts/account">
+          <MainLayout><Accounts key="accounts" tab="accounts" /></MainLayout>
         </Route>
 
         {/* Settings sub-routes */}

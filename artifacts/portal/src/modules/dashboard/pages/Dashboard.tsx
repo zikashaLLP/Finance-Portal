@@ -283,14 +283,14 @@ export default function Dashboard() {
             <p className="mt-2 text-[11px] text-muted-foreground">Last 7 days · {inr(weekTotal)} · sample data from the Sales page</p>
           </div>
         </Card>
-        <Card title="Karigar jobs" href="/karigar">
+        <Card title="Karigar jobs" href="/karigar/work-orders">
           <div className="flex items-center gap-2.5 mb-3">
             <span className="h-8 w-8 rounded-lg bg-zinc-100 flex items-center justify-center"><Hammer className="h-4 w-4" /></span>
             <p className="text-2xl font-semibold tabular-nums">{mockPipelineJobs.length}<span className="text-sm font-normal text-muted-foreground"> in progress</span></p>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {JOB_STATUS.map((st) => (
-              <Link key={st} href="/karigar" className="rounded-xl border border-border px-2 py-2.5 text-center hover:bg-zinc-50">
+              <Link key={st} href="/karigar/work-orders" className="rounded-xl border border-border px-2 py-2.5 text-center hover:bg-zinc-50">
                 <p className="text-lg font-semibold tabular-nums leading-none">{mockPipelineJobs.filter((j) => j.status === st).length}</p>
                 <p className="mt-1 text-[11px] text-muted-foreground">{st}</p>
               </Link>
