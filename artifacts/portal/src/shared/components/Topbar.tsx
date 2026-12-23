@@ -13,6 +13,7 @@ const ROUTE_META: { match: (p: string) => boolean; title: string; subtitle: stri
   { match: (p) => p.startsWith("/diamond"),           title: "Diamond Management", subtitle: "Quality tracking & orders"       },
   { match: (p) => p.startsWith("/stock/gold"),       title: "Gold Stock",         subtitle: "Gold jewellery pieces"           },
   { match: (p) => p.startsWith("/stock/diamond"),    title: "Diamond Stock",      subtitle: "Diamond jewellery pieces"        },
+  { match: (p) => p.startsWith("/stock/import"),     title: "Stock Import",       subtitle: "Add pieces from an Excel file"   },
   { match: (p) => p.startsWith("/stock/silver"),     title: "Silver Stock",       subtitle: "Silver jewellery pieces"         },
   { match: (p) => p.startsWith("/audit/deletions"),  title: "Deletion Audit",     subtitle: "Deleted entries and reasons"     },
   { match: (p) => p.startsWith("/audit/imports"),    title: "Import History",     subtitle: "Imported stock files"            },

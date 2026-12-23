@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { sameId, withRows, type Deletion, type StockPiece, type StockState, type Status } from "./model";
+import { sameId, withRows, type Deletion, type Metal, type StockPiece, type StockState, type Status } from "./model";
 import { sampleStock } from "./sample";
 
 /* Saved in this browser so changes survive a refresh (frontend-only prototype). */
@@ -23,6 +23,8 @@ interface Store extends StockState {
   setStatus: (ids: string[], status: Status) => void;
   /** Bring a deleted piece back. Returns an error when its stock ID is now used by another piece. */
   restore: (deletionId: string) => string | null;
+  /** Add checked pieces from a file in one go and log the import. */
+  addImport: (pieces: StockPiece[], file: string, failed: number) => void;
   /** Piece using this stock ID, other than `exceptId`. */
   usedBy: (stockId: string, exceptId?: string) => StockPiece | undefined;
 }
@@ -57,6 +59,17 @@ export function StockProvider({ children }: { children: React.ReactNode }) {
         const gone = s.pieces.filter((p) => ids.includes(p.id));
         const logs: Deletion[] = gone.map((piece, i) => ({ id: `del-${Date.now()}-${i}`, at, by: USER, reason, piece }));
         set({ ...s, pieces: s.pieces.filter((p) => !ids.includes(p.id)), deletions: [...logs, ...s.deletions] });
+      },
+      addImport: (list, file, failed) => {
+        const s = latest.current;
+        const counts: Partial<Record<Metal, number>> = {};
+        list.forEach((p) => { counts[p.metal] = (counts[p.metal] ?? 0) + 1; });
+        const kinds = Object.keys(counts) as Metal[];
+        const run = {
+          id: `imp-${Date.now()}`, at: new Date().toISOString(), by: USER, file, metal: kinds.length === 1 ? kinds[0] : ("mixed" as const), counts,
+          added: list.length, failed, note: failed ? `${failed} row${failed > 1 ? "s" : ""} with problems were not imported` : "",
+        };
+        set({ ...s, pieces: [...list, ...s.pieces], imports: [run, ...s.imports] });
       },
       setStatus: (ids, status) => {
         const s = latest.current;

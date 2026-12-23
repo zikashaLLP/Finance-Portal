@@ -24,6 +24,7 @@ import {
   Landmark,
   Flame,
   Coins,
+  FileSpreadsheet,
   ShieldAlert,
   History,
   RotateCcw,
@@ -43,6 +44,7 @@ const STOCK_SUB_ITEMS: NavItem[] = [
   { name: "Gold",    icon: Gem,     path: "/stock/gold"    },
   { name: "Diamond", icon: Diamond, path: "/stock/diamond" },
   { name: "Silver",  icon: Medal,   path: "/stock/silver"  },
+  { name: "Import",  icon: FileSpreadsheet, path: "/stock/import" },
 ];
 
 const AUDIT_SUB_ITEMS: NavItem[] = [

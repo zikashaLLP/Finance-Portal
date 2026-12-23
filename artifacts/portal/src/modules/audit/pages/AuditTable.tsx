@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { ALL_DATES, DateFilter, inRange, type DateRange } from "@/modules/gold/book/DateFilter";
 import { METAL, type Metal } from "@/modules/stock/book/model";
 
-export interface AuditRow { id: string; date: string; metal: Metal; text: string; cells: React.ReactNode[]; actions?: React.ReactNode }
+export interface AuditRow { id: string; date: string; metal: Metal | "mixed"; text: string; cells: React.ReactNode[]; actions?: React.ReactNode }
 
 const PAGE = 10;
 
@@ -20,7 +20,7 @@ export function AuditTable({ icon: Icon, title, subtitle, heads, rows, empty, no
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(PAGE);
   const q = search.trim().toLowerCase();
-  const list = rows.filter((r) => inRange(r.date.slice(0, 10), range) && (metal === "all" || r.metal === metal) && (!q || r.text.toLowerCase().includes(q)));
+  const list = rows.filter((r) => inRange(r.date.slice(0, 10), range) && (metal === "all" || r.metal === metal || r.metal === "mixed") && (!q || r.text.toLowerCase().includes(q)));
   const pages = Math.max(1, Math.ceil(list.length / size));
   const at = Math.min(page, pages);
   const shown = list.slice((at - 1) * size, at * size);

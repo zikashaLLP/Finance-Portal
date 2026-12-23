@@ -60,7 +60,9 @@ export interface ImportRun {
   at: string;
   by: string;
   file: string;
-  metal: Metal;
+  /** "mixed" when the file had more than one kind of stock. */
+  metal: Metal | "mixed";
+  counts?: Partial<Record<Metal, number>>;
   added: number;
   failed: number;
   note: string;

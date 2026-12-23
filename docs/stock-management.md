@@ -145,3 +145,17 @@ Notes:
 - `modules/audit/pages/`: `DeletionAudit.tsx`, `ImportHistory.tsx`, `RestoreItems.tsx`, `AuditTable.tsx`.
 - Reports → "Stock Tally" tab uses `modules/stock/pages/StockTallyReport.tsx`.
 
+## Import (Stock Management → Import)
+
+- One Excel file can hold **gold, diamond and silver pieces together**. Page: `/stock/import`, code in `modules/stock/book/excel.ts` and `modules/stock/pages/StockImportPage.tsx` (library: `exceljs`).
+- **Template** (Download template) has three sheets:
+  - **Instructions**: what each column means, and the active Loose and Solitaire qualities from Settings.
+  - **Pieces**: one row per piece. *Stock type* (Gold / Diamond / Silver), Stock ID, Item name, Category, Added on, gold weight, net gold weight, karat, silver weight, silver purity, labour %, labour amount, total cost, source, lot, vendor, karigar, status, comment. Dropdown lists for type, category, karat, source and status. Three sample rows to delete.
+  - **Diamonds**: one row per diamond of a diamond piece. Stock ID, Type (Loose / Solitaire), Quality, Diamond ct, Color stone ct.
+- Columns are found by their header, so moved or extra columns still work. Empty rows are skipped.
+- **Every row is checked like the add form** before anything is saved: stock ID new in stock and in the file, required fields, numbers, karat, category, silver purity, net gold not above gold, date not in the future, a diamond piece needs at least one row on the Diamonds sheet with an active quality of the right type. Diamonds rows whose stock ID isn't a diamond piece are listed and ignored.
+- The **preview** shows each row as Ready or with its problems (filter: only rows with problems). **Import** adds only the ready rows and logs the run in **Audit → Import History** (file, mixed counts like "Gold 1 · Diamond 1 · Silver 1", added, failed).
+- Images: an optional **Image URL** column (https link) becomes the piece's photo; otherwise add photos by editing the piece.
+- **Old opening stock files** (from the old system: one sheet, Type `gold_jewelry` / `diamond_jewelry`, categories like `necklace_set`, one Diamond Weight + Quality per piece) upload as they are. Their single diamond becomes one row (Solitaire if the quality is a Solitaire quality, else Loose). `pure_gold` and `loose_diamonds` rows are refused: they belong in Gold Management and Diamond Management.
+- **Diamond pieces are always Purchased** from a vendor: the diamond form has no Source choice and no Karigar picker; in a file, a diamond row with another source or a karigar is refused.
+- **Later**: Export Excel, Image URL Generator, Opening Stock Mode switch (from the old system).
