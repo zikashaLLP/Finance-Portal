@@ -1,21 +1,11 @@
-import { useState } from "react";
 import { TrendingUp, TrendingDown, Landmark } from "lucide-react";
-import { cn } from "@/lib/utils";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
-import Transactions from "../../transactions/pages/Transactions";
 import Ledger from "../../ledger/pages/Ledger";
-import FinancePlanning from "../../finance/pages/FinancePlanning";
 import AccountCard from "../components/AccountCard";
 import { mockAccounts, accountsSummary } from "../data/mockAccounts";
 
-type Tab = "transactions" | "ledger" | "accounts" | "planning";
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: "transactions", label: "Transactions" },
-  { key: "ledger",       label: "Ledger"       },
-  { key: "accounts",     label: "Accounts"     },
-  { key: "planning",     label: "Planning"     },
-];
+/** Accounts → Ledger and Accounts → Account, each its own submenu page. */
+export type AccountsTab = "ledger" | "accounts";
 
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -24,8 +14,7 @@ const fmt = (n: number) =>
     maximumFractionDigits: 0,
   }).format(n);
 
-export default function Accounts() {
-  const [tab, setTab] = useState<Tab>("transactions");
+export default function Accounts({ tab }: { tab: AccountsTab }) {
 
   const { totalCashIn, totalCashOut, netPosition } = accountsSummary;
 
@@ -64,34 +53,10 @@ export default function Accounts() {
           />
         </div>
 
-        {/* Tab bar */}
-        <div className="flex items-center gap-6">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={cn(
-                "pb-2 text-sm font-medium border-b-[3px] transition-colors",
-                tab === t.key
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-              data-testid={`tab-${t.key}`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* ── Tab content ── */}
       <div className="flex-1 overflow-hidden min-h-0">
-
-        {tab === "transactions" && (
-          <div className="h-full overflow-y-auto no-scrollbar">
-            <Transactions />
-          </div>
-        )}
 
         {tab === "ledger" && (
           <div className="h-full overflow-hidden">
@@ -104,12 +69,6 @@ export default function Accounts() {
             {mockAccounts.map((account, i) => (
               <AccountCard key={account.id} account={account} defaultExpanded={i === 0} />
             ))}
-          </div>
-        )}
-
-        {tab === "planning" && (
-          <div className="h-full overflow-hidden">
-            <FinancePlanning />
           </div>
         )}
 
