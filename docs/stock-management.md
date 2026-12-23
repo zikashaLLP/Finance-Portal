@@ -44,8 +44,8 @@ Like Gold Management (Pure Gold / Old Gold / Gold Coins), the sidebar item opens
 `/stock` opens Gold.
 
 Each page has its own:
-- **List of pieces**, as in the old system: Image, Stock ID, Item name, Specifications, Source / Lot, Value, Status, Comment, and View / Edit / Delete.
-- **Search** (stock ID, name, category, karigar, vendor, lot, comment), **date filter** (added on), and filters for **Status** (Available / Sold), **Source** (Purchased / Karigar / Opening stock) and **Category**. "Clear filters" resets them.
+- **List of pieces**, as in the old system: Image, Stock ID, Item name, Specifications, Vendor / Lot, Value, Status, Comment, and View / Edit / Delete.
+- **Search** (stock ID, name, category, vendor, lot, comment), **date filter** (added on), and filters for **Status** (Available / Sold) and **Category**. "Clear filters" resets them.
 - **Select** button: tick several rows, then **Mark sold**, **Mark available** or **Delete** them together.
 - **Add / Edit** form opening as a **side panel from the right**, the same as Gold Management. Status (Available / Sold) can be changed when editing.
 - **View details** popup with every field and the images.
@@ -102,8 +102,7 @@ Based on the old system's "Add New Diamond Jewelry" form (screenshots of 20 Dec)
 | Diamond quality (e.g. 1D) | – | ✓ | – |
 | Labour % and labour amount (₹) | ✓ | ✓ | ✓ |
 | Total cost (₹) | ✓ | ✓ | ✓ |
-| Source: Purchased / Karigar / Opening stock | ✓ | ✓ | ✓ |
-| Vendor (optional), Karigar (optional) | ✓ | ✓ | ✓ |
+| Vendor (optional), Lot / bill no. (optional) | ✓ | ✓ | ✓ |
 | Comment | ✓ | ✓ | ✓ |
 | Item images (PNG, JPG, WEBP, up to 5 MB, max 10) | ✓ | ✓ | ✓ |
 
@@ -116,7 +115,7 @@ Notes:
 - **Diamonds are rows.** "Add loose diamond" or "Add solitaire" adds a row with Type, Quality, Diamond weight (ct) and Color stone weight (ct); a piece can have any number of rows and needs at least one. The box shows the total diamond and color stone weight.
 - **Quality is a dropdown from Settings → Jewellery Settings → Diamond Quality**: only Active qualities, Parcel ones for loose diamonds and Solitaire ones for solitaires. Changing a row's type clears its quality. The list is shared, so a quality added or turned off in Settings shows in the stock form straight away (saved in the browser for now; later it will load from the API in one place: `modules/settings/data/diamondQualities.ts`).
 - The list and View details show each row, e.g. "0.450ct loose · 2D, 1.000ct solitaire · VS1". Pieces saved before rows existed get one loose row with their old weight and quality.
-- The form follows the old form's order: Stock ID and Item name, Category, gold, diamonds, labour and total cost, then source, vendor, karigar, comment and images.
+- The form follows the old form's order: Stock ID and Item name, Category, gold, diamonds, labour and total cost, then vendor, lot, comment and images.
 - Categories are a fixed list for now: Ring, Chain, Earring, Pendant, Bracelet, Bangles, Necklace, Necklace set, Mangalsutra, Nosepin, Tanmaniya, Kadli, Other.
 
 ---
@@ -150,12 +149,12 @@ Notes:
 - One Excel file can hold **gold, diamond and silver pieces together**. Page: `/stock/import`, code in `modules/stock/book/excel.ts` and `modules/stock/pages/StockImportPage.tsx` (library: `exceljs`).
 - **Template** (Download template) has three sheets:
   - **Instructions**: what each column means, and the active Loose and Solitaire qualities from Settings.
-  - **Pieces**: one row per piece. *Stock type* (Gold / Diamond / Silver), Stock ID, Item name, Category, Added on, gold weight, net gold weight, karat, silver weight, silver purity, labour %, labour amount, total cost, source, lot, vendor, karigar, status, comment. Dropdown lists for type, category, karat, source and status. Three sample rows to delete.
+  - **Pieces**: one row per piece. *Stock type* (Gold / Diamond / Silver), Stock ID, Item name, Category, Added on, gold weight, net gold weight, karat, silver weight, silver purity, labour %, labour amount, total cost, lot, vendor, status, comment, image URL. Dropdown lists for type, category, karat and status. Three sample rows to delete.
   - **Diamonds**: one row per diamond of a diamond piece. Stock ID, Type (Loose / Solitaire), Quality, Diamond ct, Color stone ct.
 - Columns are found by their header, so moved or extra columns still work. Empty rows are skipped.
 - **Every row is checked like the add form** before anything is saved: stock ID new in stock and in the file, required fields, numbers, karat, category, silver purity, net gold not above gold, date not in the future, a diamond piece needs at least one row on the Diamonds sheet with an active quality of the right type. Diamonds rows whose stock ID isn't a diamond piece are listed and ignored.
 - The **preview** shows each row as Ready or with its problems (filter: only rows with problems). **Import** adds only the ready rows and logs the run in **Audit → Import History** (file, mixed counts like "Gold 1 · Diamond 1 · Silver 1", added, failed).
 - Images: an optional **Image URL** column (https link) becomes the piece's photo; otherwise add photos by editing the piece.
 - **Old opening stock files** (from the old system: one sheet, Type `gold_jewelry` / `diamond_jewelry`, categories like `necklace_set`, one Diamond Weight + Quality per piece) upload as they are. Their single diamond becomes one row (Solitaire if the quality is a Solitaire quality, else Loose). `pure_gold` and `loose_diamonds` rows are refused: they belong in Gold Management and Diamond Management.
-- **Diamond pieces are always Purchased** from a vendor: the diamond form has no Source choice and no Karigar picker; in a file, a diamond row with another source or a karigar is refused.
+- **Every stock piece is Purchased** from a vendor (23 Dec 2026). Old gold, karigar work and openings are recorded in their own sections (Gold Management, Karigar, Settings), so the gold, diamond and silver forms have no Source choice and no Karigar picker, and the list has no Source filter. In a file, a row with another source or a karigar is refused. Pieces saved earlier as Karigar or Opening stock become Purchased.
 - **Later**: Export Excel, Image URL Generator, Opening Stock Mode switch (from the old system).

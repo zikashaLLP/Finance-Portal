@@ -10,11 +10,11 @@ import { FormModal } from "@/modules/gold/book/forms/parts";
 import { ALL_DATES, DateFilter, inRange } from "@/modules/gold/book/DateFilter";
 import { useStock } from "./StockStore";
 import { StockForm } from "./StockForm";
-import { CATEGORIES, DIAMOND_KIND, METAL, SOURCE, STATUS, specs, type Metal, type Source, type Status, type StockPiece } from "./model";
+import { CATEGORIES, DIAMOND_KIND, METAL, SOURCE, STATUS, isMade, specs, type Metal, type Source, type Status, type StockPiece } from "./model";
 
 export const METAL_ICON: Record<Metal, React.ElementType> = { gold: Gem, diamond: Diamond, silver: Medal };
-const SOURCE_CLS: Record<Source, string> = { purchased: "bg-emerald-50 text-emerald-700", karigar: "bg-sky-50 text-sky-700", opening_stock: "bg-amber-50 text-amber-800" };
-const STATUS_CLS: Record<Status, string> = { available: "bg-emerald-50 text-emerald-700", sold: "bg-rose-50 text-rose-700" };
+export const SOURCE_CLS: Record<Source, string> = { purchased: "bg-emerald-50 text-emerald-700", karigar: "bg-sky-50 text-sky-700", opening_stock: "bg-amber-50 text-amber-800" };
+const STATUS_CLS: Record<Status, string> = { available: "bg-emerald-50 text-emerald-700", reserved: "bg-amber-50 text-amber-800", sold: "bg-rose-50 text-rose-700" };
 const PAGE = 10;
 const ALL = "all";
 
@@ -32,7 +32,6 @@ export default function StockPage({ metal }: { metal: Metal }) {
   const Icon = METAL_ICON[metal];
   const [search, setSearch] = useState("");
   const [range, setRange] = useState(ALL_DATES);
-  const [source, setSource] = useState<string>(ALL);
   const [status, setStat] = useState<string>(ALL);
   const [category, setCategory] = useState<string>(ALL);
   const [page, setPage] = useState(1);
@@ -48,13 +47,13 @@ export default function StockPage({ metal }: { metal: Metal }) {
   const mine = pieces.filter((p) => p.metal === metal);
   const q = search.trim().toLowerCase();
   const rows = mine
-    .filter((p) => inRange(p.addedOn, range) && (source === ALL || p.source === source) && (status === ALL || p.status === status) && (category === ALL || p.category === category))
-    .filter((p) => !q || [p.stockId, p.itemName, p.category, p.comment, p.vendor, p.karigar, p.lot, ...p.diamonds.map((d) => d.quality)].some((t) => t.toLowerCase().includes(q)))
+    .filter((p) => inRange(p.addedOn, range) && (status === ALL || p.status === status) && (category === ALL || p.category === category))
+    .filter((p) => !q || [p.stockId, p.itemName, p.category, p.comment, p.vendor, p.lot, ...p.diamonds.map((d) => d.quality)].some((t) => t.toLowerCase().includes(q)))
     .sort((a, b) => b.addedOn.localeCompare(a.addedOn) || b.createdAt.localeCompare(a.createdAt));
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const at = Math.min(page, pages);
   const shown = rows.slice((at - 1) * size, at * size);
-  const filtered = !!(q || range.from || range.to || source !== ALL || status !== ALL || category !== ALL);
+  const filtered = !!(q || range.from || range.to || status !== ALL || category !== ALL);
   const available = mine.filter((p) => p.status === "available").length;
 
   const reset = () => setPage(1);
@@ -111,15 +110,14 @@ export default function StockPage({ metal }: { metal: Metal }) {
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <input aria-label="Search" placeholder="Search stock ID, name, karigar…" value={search} onChange={(e) => { setSearch(e.target.value); reset(); }}
+          <input aria-label="Search" placeholder="Search stock ID, name, vendor…" value={search} onChange={(e) => { setSearch(e.target.value); reset(); }}
             className="h-9 w-64 pl-8 pr-3 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-foreground/15" />
         </div>
         <DateFilter value={range} onChange={(r) => { setRange(r); reset(); }} />
         {filterSel("Status", status, setStat, Object.entries(STATUS))}
-        {filterSel("Source", source, setSource, Object.entries(SOURCE))}
         {filterSel("Category", category, setCategory, CATEGORIES.map((c) => [c, c]))}
         {filtered && (
-          <button onClick={() => { setSearch(""); setRange(ALL_DATES); setSource(ALL); setStat(ALL); setCategory(ALL); reset(); }} className="h-9 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1">
+          <button onClick={() => { setSearch(""); setRange(ALL_DATES); setStat(ALL); setCategory(ALL); reset(); }} className="h-9 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1">
             <X className="h-3.5 w-3.5" /> Clear filters
           </button>
         )}
@@ -144,7 +142,7 @@ export default function StockPage({ metal }: { metal: Metal }) {
             <thead>
               <tr className="border-b border-border bg-zinc-50 text-left">
                 {selecting && <th className="pl-4 py-3 w-8"><input type="checkbox" aria-label="Select all on this page" checked={allShown} onChange={() => setPicked((l) => (allShown ? l.filter((x) => !shown.some((p) => p.id === x)) : [...new Set([...l, ...shown.map((p) => p.id)])]))} /></th>}
-                {["Image", "Stock ID", "Item name", "Specifications", "Source / Lot", "Value", "Status", "Comment"].map((h) => (
+                {["Image", "Stock ID", "Item name", "Specifications", "Vendor / Karigar", "Value", "Status", "Comment"].map((h) => (
                   <th key={h} className={cn("px-3 first:pl-4 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap", h === "Value" && "text-right")}>{h}</th>
                 ))}
                 <th className="px-3 py-3 sticky right-0 bg-zinc-50"><span className="sr-only">Actions</span></th>
@@ -158,7 +156,7 @@ export default function StockPage({ metal }: { metal: Metal }) {
                   <td className="px-3 py-3 font-semibold whitespace-nowrap">{p.stockId}<p className="text-[11px] font-normal text-muted-foreground">{formatDate(p.addedOn)}</p></td>
                   <td className="px-3 py-3 max-w-[260px]"><p className="font-medium leading-5">{p.itemName}</p><p className="text-[11px] text-muted-foreground">{p.category}</p></td>
                   <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">{specs(p).map((s) => <p key={s} className="leading-5">{s}</p>)}</td>
-                  <td className="px-3 py-3"><SourceTag s={p.source} />{(p.lot || p.karigar || p.vendor) && <p className="mt-1 text-[11px] text-muted-foreground whitespace-nowrap">{[p.lot, p.karigar || p.vendor].filter(Boolean).join(" · ")}</p>}</td>
+                  <td className="px-3 py-3"><p className="text-sm whitespace-nowrap">{isMade(p) ? <>{p.karigar} <SourceTag s="karigar" /></> : p.vendor || <span className="text-muted-foreground">—</span>}</p>{p.lot && <p className="mt-0.5 text-[11px] text-muted-foreground whitespace-nowrap">{p.lot}</p>}</td>
                   <td className="px-3 py-3 text-right font-semibold whitespace-nowrap">{p.totalCost ? fmtINR(p.totalCost) : <span className="font-normal text-muted-foreground">—</span>}</td>
                   <td className="px-3 py-3"><StatusTag s={p.status} /></td>
                   <td className="px-3 py-3 text-muted-foreground max-w-[160px] truncate" title={p.comment}>{p.comment || "—"}</td>
@@ -212,7 +210,7 @@ export function PieceDetails({ piece: p, onClose, title }: { piece: StockPiece |
     ...(p.metal === "diamond" ? [...p.diamonds.map((d, i) => [`Diamond ${i + 1}`, `${DIAMOND_KIND[d.kind]} · ${d.quality || "no quality"} · ${d.weight.toFixed(3)} ct${d.stoneWeight ? ` + ${d.stoneWeight.toFixed(3)} ct stones` : ""}`]), ["Total diamond weight", `${p.diamondWeight.toFixed(3)} ct`], ["Total color stones", `${p.stoneWeight.toFixed(3)} ct`]] as [string, string][] : []),
     ...(p.metal === "silver" ? [["Silver weight", `${p.silverWeight.toFixed(3)} g`], ["Purity", String(p.silverPurity || "—")]] as [string, string][] : []),
     ["Labour", `${p.labourPct || 0}% · ${fmtINR(p.labourAmount)}`], ["Total cost", p.totalCost ? fmtINR(p.totalCost) : "—"],
-    ["Source", <SourceTag key="s" s={p.source} />], ["Lot / bill", p.lot || "—"], ["Vendor", p.vendor || "—"], ["Karigar", p.karigar || "—"],
+    ...(isMade(p) ? [["Source", "Karigar"], ["Karigar", p.karigar], ["Work order", p.lot]] as [string, string][] : [["Vendor", p.vendor || "—"], ["Lot / bill", p.lot || "—"]] as [string, string][]),
     ["Status", <StatusTag key="t" s={p.status} />], ["Comment", p.comment || "—"],
   ] : [];
   return (

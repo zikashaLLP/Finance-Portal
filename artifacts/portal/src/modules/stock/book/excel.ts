@@ -19,10 +19,10 @@ const PIECE_COLS = [
   { key: "labourPct", head: "Labour %", width: 10, note: "" },
   { key: "labourAmount", head: "Labour amount (₹)", width: 16, note: "" },
   { key: "totalCost", head: "Total cost (₹)", width: 14, note: "" },
-  { key: "source", head: "Source", width: 14, note: `${Object.values(SOURCE).join(", ")}. Empty = Opening stock. Diamond: always Purchased` },
+  { key: "source", head: "Source", width: 0, note: "", hidden: true }, // old files only: stock is always Purchased
   { key: "lot", head: "Lot / bill no.", width: 13, note: "" },
   { key: "vendor", head: "Vendor", width: 18, note: "" },
-  { key: "karigar", head: "Karigar", width: 16, note: "Gold and Silver only" },
+  { key: "karigar", head: "Karigar", width: 0, note: "", hidden: true }, // old files only: must be empty
   { key: "status", head: "Status", width: 11, note: "Available or Sold. Empty = Available" },
   { key: "comment", head: "Comment", width: 24, note: "" },
   { key: "imageUrl", head: "Image URL", width: 30, note: "Optional link (https://…) to a photo of the piece" },
@@ -78,14 +78,13 @@ export async function templateFile(qualities: DiamondQualityItem[]): Promise<Blo
 
   const ps = wb.addWorksheet("Pieces");
   headerRow(ps, PIECE_COLS);
-  ps.addRow(["Gold", "GJ22/5001", "Chain - sample", "Chain", todayISO(), 10.5, 10.2, "22K", "", "", 12, 1500, 85000, "Purchased", "PB-1400", "Gold Bullion Suppliers", "", "Available", "Delete these sample rows", ""]);
-  ps.addRow(["Diamond", "DJ18/5001", "Ring - sample", "Ring", todayISO(), 3.2, 3, "18K", "", "", "", "", 95000, "Purchased", "PB-1401", "Shree Diamonds", "", "Available", "", ""]);
-  ps.addRow(["Silver", "SJ925/5001", "Payal - sample", "Other", todayISO(), "", "", "", 60, 925, "", "", 6500, "Opening stock", "", "", "", "Available", "", ""]);
-  const col = (k: PieceKey) => PIECE_COLS.findIndex((c) => c.key === k) + 1;
+  ps.addRow(["Gold", "GJ22/5001", "Chain - sample", "Chain", todayISO(), 10.5, 10.2, "22K", "", "", 12, 1500, 85000, "PB-1400", "Gold Bullion Suppliers", "Available", "Delete these sample rows", ""]);
+  ps.addRow(["Diamond", "DJ18/5001", "Ring - sample", "Ring", todayISO(), 3.2, 3, "18K", "", "", "", "", 95000, "PB-1401", "Shree Diamonds", "Available", "", ""]);
+  ps.addRow(["Silver", "SJ925/5001", "Payal - sample", "Other", todayISO(), "", "", "", 60, 925, "", "", 6500, "PB-1402", "Precious Metals Co.", "Available", "", ""]);
+  const col = (k: PieceKey) => PIECE_COLS.filter((c) => !("hidden" in c)).findIndex((c) => c.key === k) + 1;
   listOn(ps, col("type"), ["Gold", "Diamond", "Silver"]);
   listOn(ps, col("category"), CATEGORIES);
   listOn(ps, col("karat"), KARATS);
-  listOn(ps, col("source"), Object.values(SOURCE));
   listOn(ps, col("status"), Object.values(STATUS));
 
   const ds = wb.addWorksheet("Diamonds");
@@ -175,9 +174,10 @@ export async function checkFile(file: File, existing: StockPiece[], qualities: D
       if (badNumber(v[k])) problems.push(`${PIECE_COLS.find((c) => c.key === k)!.head} "${v[k]}" is not a number.`);
     });
     if (number(v.labourPct) > 100) problems.push("Labour % can't be more than 100.");
-    const source = metal === "diamond" ? (v.source && pick<Source>(v.source, SOURCE) !== "purchased" ? null : "purchased") : v.source ? pick<Source>(v.source, SOURCE) : "opening_stock";
-    if (!source) problems.push(metal === "diamond" ? `Diamond pieces are always Purchased (source is "${v.source}").` : `Source "${v.source}" is not Purchased, Karigar or Opening stock.`);
-    if (metal === "diamond" && v.karigar) problems.push("Leave Karigar empty: diamond pieces are bought from a vendor.");
+    /* stock pieces are always bought from a vendor; old gold, karigar work and openings are recorded in their own sections */
+    const source: Source | null = v.source && pick<Source>(v.source, SOURCE) !== "purchased" ? null : "purchased";
+    if (!source) problems.push(`Stock pieces are always Purchased (source is "${v.source}"). Old gold, karigar work and openings go in their own sections.`);
+    if (v.karigar) problems.push("Leave Karigar empty: stock pieces are bought from a vendor.");
     const status = v.status ? pick<Status>(v.status, STATUS) : "available";
     if (!status) problems.push(`Status "${v.status}" is not Available or Sold.`);
 
@@ -223,7 +223,7 @@ export async function checkFile(file: File, existing: StockPiece[], qualities: D
       diamonds, diamondWeight: r3(diamonds.reduce((t, d) => t + d.weight, 0)), stoneWeight: r3(diamonds.reduce((t, d) => t + d.stoneWeight, 0)),
       silverWeight: metal === "silver" ? number(v.silverWeight) : 0, silverPurity: metal === "silver" ? purity : 0,
       labourPct: number(v.labourPct), labourAmount: number(v.labourAmount), totalCost: number(v.totalCost),
-      source: source!, lot: v.lot, vendor: v.vendor, karigar: v.karigar, comment: v.comment, status: status!,
+      source: "purchased", lot: v.lot, vendor: v.vendor, karigar: "", comment: v.comment, status: status!,
       images: /^https?:\/\/\S+$/i.test(v.imageUrl) ? [v.imageUrl] : [],
     };
     return { row, metal, stockId, itemName: v.itemName, piece, problems };

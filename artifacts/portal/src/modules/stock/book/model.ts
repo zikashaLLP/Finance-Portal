@@ -5,7 +5,8 @@
 
 export type Metal = "gold" | "diamond" | "silver";
 export type Source = "purchased" | "karigar" | "opening_stock";
-export type Status = "available" | "sold";
+/** "reserved": on a jewellery order, set by Jewellery Management only. */
+export type Status = "available" | "reserved" | "sold";
 /** Loose diamonds are graded with Parcel qualities, solitaires with Solitaire qualities (Settings → Diamond Quality). */
 export type DiamondKind = "Parcel" | "Solitaire";
 export interface DiamondRow { id: string; kind: DiamondKind; quality: string; weight: number; stoneWeight: number }
@@ -76,7 +77,9 @@ export const METAL: Record<Metal, { name: string; title: string; prefix: string 
   silver:  { name: "Silver",  title: "Silver Jewellery Stock",  prefix: "SJ" },
 };
 export const SOURCE: Record<Source, string> = { purchased: "Purchased", karigar: "Karigar", opening_stock: "Opening stock" };
-export const STATUS: Record<Status, string> = { available: "Available", sold: "Sold" };
+export const STATUS: Record<Status, string> = { available: "Available", reserved: "Reserved", sold: "Sold" };
+/** A piece made by a karigar on a work order: lot holds the WO no. Set only by the work order, never by hand. */
+export const isMade = (p: Pick<StockPiece, "source" | "lot">) => p.source === "karigar" && p.lot.startsWith("WO-");
 export const CATEGORIES = ["Ring", "Chain", "Earring", "Pendant", "Bracelet", "Bangles", "Necklace", "Necklace set", "Mangalsutra", "Nosepin", "Tanmaniya", "Kadli", "Other"];
 export const KARATS = ["14K", "18K", "20K", "22K", "24K"];
 export const SILVER_PURITIES = [925, 999, 800];
@@ -106,6 +109,8 @@ export function specs(p: StockPiece): string[] {
 
 /** Pieces saved before diamond rows existed get one loose row with their old weight and quality. */
 export function withRows(p: StockPiece): StockPiece {
+  /* two sources only: purchased (Jewellery Purchase / this form) or karigar (made on a work order) */
+  if (!isMade(p) && (p.source !== "purchased" || p.karigar)) p = { ...p, source: "purchased", karigar: "" };
   if (Array.isArray(p.diamonds) && (p.diamonds.length > 0 || !p.diamondWeight)) {
     /* rows saved before each row had its own color stone weight: the piece's total goes on the first row */
     if (p.diamonds.every((d) => d.stoneWeight !== undefined)) return p;

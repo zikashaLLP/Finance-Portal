@@ -7,7 +7,7 @@ import { Field, FormBody, Num, Text, Toggle } from "@/modules/gold/book/forms/pa
 import { fmtINR } from "@/modules/gold/lib/goldCalc";
 import { useStock } from "./StockStore";
 import { activeQualities, useDiamondQualities } from "@/modules/settings/data/diamondQualities";
-import { blankPiece, CATEGORIES, DIAMOND_KIND, type DiamondKind, type DiamondRow, KARATS, METAL, SILVER_PURITIES, SOURCE, STATUS, type Metal, type Source, type Status, type StockPiece } from "./model";
+import { blankPiece, CATEGORIES, isMade, DIAMOND_KIND, type DiamondKind, type DiamondRow, KARATS, METAL, SILVER_PURITIES, STATUS, type Metal, type Status, type StockPiece } from "./model";
 
 const MAX_IMAGES = 10;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -26,7 +26,7 @@ export function StockForm({ metal, editing, onDone }: { metal: Metal; editing: S
     
     silverWeight: str(start.silverWeight), silverPurity: str(start.silverPurity),
     labourPct: str(start.labourPct), labourAmount: str(start.labourAmount), totalCost: str(start.totalCost),
-    source: start.source, lot: start.lot, vendor: start.vendor, karigar: start.karigar, comment: start.comment, status: start.status,
+    lot: start.lot, vendor: start.vendor, comment: start.comment, status: start.status,
   });
   /* weights kept as typed text while editing */
   const [rows, setRows] = useState<(Omit<DiamondRow, "weight" | "stoneWeight"> & { weight: string; stoneWeight: string })[]>(() => start.diamonds.map((d) => ({ ...d, weight: str(d.weight), stoneWeight: str(d.stoneWeight) })));
@@ -63,8 +63,9 @@ export function StockForm({ metal, editing, onDone }: { metal: Metal; editing: S
       diamondWeight: metal === "diamond" ? Math.round(totalCt * 1000) / 1000 : 0, stoneWeight: metal === "diamond" ? Math.round(totalStones * 1000) / 1000 : 0,
       silverWeight: metal === "silver" ? num(f.silverWeight) : 0, silverPurity: metal === "silver" ? num(f.silverPurity) : 0,
       labourPct: num(f.labourPct), labourAmount: num(f.labourAmount), totalCost: num(f.totalCost),
-      /* diamond pieces are always bought from a vendor */
-      source: metal === "diamond" ? "purchased" : f.source, lot: f.lot.trim(), vendor: f.vendor, karigar: metal === "diamond" ? "" : f.karigar, comment: f.comment.trim(), images, status: f.status,
+      /* added here = purchased; a karigar piece keeps its work order source, set by Karigar Management */
+      ...(editing && isMade(editing) ? { source: "karigar" as const, lot: editing.lot, vendor: "", karigar: editing.karigar } : { source: "purchased" as const, lot: f.lot.trim(), vendor: f.vendor, karigar: "" }),
+      comment: f.comment.trim(), images, status: f.status,
     };
     const err = save(piece);
     if (err) return err;
@@ -140,22 +141,13 @@ export function StockForm({ metal, editing, onDone }: { metal: Metal; editing: S
         <Field label="Total cost (₹)"><Num label="Total cost" placeholder="0" value={f.totalCost} onChange={set("totalCost")} /></Field>
       </div>
 
-      {metal !== "diamond" && (
-        <>
-          <Field label="Source">
-            <Toggle<Source> value={f.source} onChange={set("source")} options={(Object.keys(SOURCE) as Source[]).map((s) => ({ value: s, label: SOURCE[s] }))} />
-          </Field>
-          {f.source === "opening_stock" && <p className="-mt-2 text-[11px] text-amber-700">Opening stock: this does not create a purchase record.</p>}
-        </>
-      )}
       <div className="grid grid-cols-3 gap-3">
         <Field label="Vendor (optional)"><PartyPicker value={f.vendor} onChange={set("vendor")} entryType="Purchase" only="vendor" /></Field>
-        {metal !== "diamond" && <Field label="Karigar (optional)"><PartyPicker value={f.karigar} onChange={set("karigar")} entryType="Issue" only="karigar" /></Field>}
         <Field label="Lot / bill no. (optional)"><Text label="Lot" value={f.lot} onChange={set("lot")} placeholder="e.g. PB-1201" /></Field>
       </div>
       {editing && (
         <Field label="Status">
-          <Toggle<Status> value={f.status} onChange={set("status")} options={(Object.keys(STATUS) as Status[]).map((s) => ({ value: s, label: STATUS[s] }))} />
+          <Toggle<Status> value={f.status} onChange={set("status")} options={(Object.keys(STATUS) as Status[]).filter((s) => s !== "reserved" || f.status === "reserved").map((s) => ({ value: s, label: STATUS[s] }))} />
         </Field>
       )}
       <Field label="Comment (optional)"><Text label="Comment" value={f.comment} onChange={set("comment")} placeholder="Add any comments about this item…" /></Field>
