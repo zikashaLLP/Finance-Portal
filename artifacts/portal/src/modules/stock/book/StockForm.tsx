@@ -165,7 +165,7 @@ export function StockForm({ metal, editing, onDone }: { metal: Metal; editing: S
 }
 
 /** Dropdown list for a fixed set of values. */
-function Dropdown({ label, value, onChange, options, placeholder, names }: { label: string; value: string; onChange: (v: string) => void; options: string[]; placeholder: string; names?: Record<string, string> }) {
+export function Dropdown({ label, value, onChange, options, placeholder, names }: { label: string; value: string; onChange: (v: string) => void; options: string[]; placeholder: string; names?: Record<string, string> }) {
   return (
     <Select key={value ? "set" : "empty"} value={value || undefined} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className="h-10 rounded-lg border-border bg-background text-sm"><SelectValue placeholder={placeholder} /></SelectTrigger>

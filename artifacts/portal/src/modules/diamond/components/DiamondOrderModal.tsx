@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { mockClients } from "../../settings/data/mockClients";
-import { mockDiamondQualities } from "../../settings/data/mockGeneralMasters";
+import { useState } from "react";
+import { ClipboardList } from "lucide-react";
+import { todayISO } from "@/lib/utils";
+import { DateField, PartyPicker } from "@/modules/gold/components/fields";
+import { Field, FormBody, FormModal, Num, Text, Toggle } from "@/modules/gold/book/forms/parts";
+import { fmtINR } from "@/modules/gold/lib/goldCalc";
+import { Dropdown } from "@/modules/stock/book/StockForm";
+import { activeQualities, useDiamondQualities } from "@/modules/settings/data/diamondQualities";
 
 export type DiamondOrderType = "Loose Diamond" | "Solitaire";
+export type OrderStatus = "pending" | "confirmed" | "in-progress" | "ready" | "delivered" | "completed";
+export const STATUS_NAME: Record<OrderStatus, string> = { pending: "Pending", confirmed: "Confirmed", "in-progress": "In Progress", ready: "Ready", delivered: "Delivered", completed: "Completed" };
 
 export interface DiamondOrderFormValues {
-  clientId: string;
   clientName: string;
   diamondType: DiamondOrderType;
   quality: string;
@@ -16,230 +19,73 @@ export interface DiamondOrderFormValues {
   perCaratRate: number;
   orderDate: string;
   targetDelivery: string | null;
-  status: "pending" | "confirmed" | "in-progress" | "ready" | "delivered" | "completed";
+  status: OrderStatus;
   specialInstructions: string;
   estimatedPrice: number;
 }
 
-interface DiamondOrderModalProps {
-  open: boolean;
-  onClose: () => void;
-  onSave: (order: DiamondOrderFormValues) => void;
+const str = (n?: number | null) => (n ? String(n) : "");
+const num = (s: string) => Number(s) || 0;
+
+/** Side panel for a new order or for editing one. `editing` holds the order's current values. */
+export default function DiamondOrderModal({ open, editing, orderNo, onClose, onSave }: {
+  open: boolean; editing: (Partial<DiamondOrderFormValues> & { orderNo: number }) | null; orderNo: number;
+  onClose: () => void; onSave: (order: DiamondOrderFormValues) => void;
+}) {
+  return (
+    <FormModal open={open} onClose={onClose} icon={<ClipboardList className="h-5 w-5" />} tone="bg-violet-50"
+      title={editing ? `Edit order ${editing.orderNo}` : "New diamond order"}
+      subtitle={editing ? "Change the order or move it to the next status" : `Order ${orderNo} · a client's diamond order`}
+      saveLabel={editing ? "Save changes" : "Create order"}>
+      {open && <Body key={editing?.orderNo ?? "new"} editing={editing} onSave={(o) => { onSave(o); onClose(); }} />}
+    </FormModal>
+  );
 }
 
-type FormState = {
-  clientId: string;
-  diamondType: DiamondOrderType;
-  quality: string;
-  weightCt: string;
-  perCaratRate: string;
-  orderDate: string;
-  targetDelivery: string;
-  status: DiamondOrderFormValues["status"];
-  specialInstructions: string;
-};
+function Body({ editing, onSave }: { editing: Partial<DiamondOrderFormValues> | null; onSave: (o: DiamondOrderFormValues) => void }) {
+  const qualities = useDiamondQualities();
+  const [client, setClient] = useState(editing?.clientName ?? "");
+  const [type, setType] = useState<DiamondOrderType>(editing?.diamondType ?? "Loose Diamond");
+  const [quality, setQuality] = useState(editing?.quality ?? "");
+  const [weight, setWeight] = useState(str(editing?.weightCt));
+  const [rate, setRate] = useState(str(editing?.perCaratRate));
+  const [orderDate, setOrderDate] = useState(editing?.orderDate ?? todayISO());
+  const [target, setTarget] = useState(editing?.targetDelivery ?? "");
+  const [status, setStatus] = useState<OrderStatus>(editing?.status ?? "pending");
+  const [notes, setNotes] = useState(editing?.specialInstructions ?? "");
 
-const NONE_VALUE = "__none__";
-const INPUT_CLASS =
-  "w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition";
-const LABEL_CLASS = "block text-[12px] font-medium text-foreground mb-1.5";
+  const list = activeQualities(qualities, type === "Solitaire" ? "Solitaire" : "Parcel");
+  /* an older order may use a quality that is now turned off: keep it choosable */
+  const options = quality && !list.includes(quality) ? [quality, ...list] : list;
+  const estimate = num(weight) * num(rate);
 
-function numberValue(value: string) {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-export default function DiamondOrderModal({ open, onClose, onSave }: DiamondOrderModalProps) {
-  const [form, setForm] = useState<FormState>({
-    clientId: "",
-    diamondType: "Loose Diamond",
-    quality: "",
-    weightCt: "",
-    perCaratRate: "",
-    orderDate: new Date().toISOString().slice(0, 10),
-    targetDelivery: "",
-    status: "pending",
-    specialInstructions: "",
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (open) {
-      setForm({
-        clientId: "",
-        diamondType: "Loose Diamond",
-        quality: "",
-        weightCt: "",
-        perCaratRate: "",
-        orderDate: new Date().toISOString().slice(0, 10),
-        targetDelivery: "",
-        status: "pending",
-        specialInstructions: "",
-      });
-      setErrors({});
-    }
-  }, [open]);
-
-  const activeQualities = useMemo(() => {
-    const qualityType = form.diamondType === "Solitaire" ? "Solitaire" : "Parcel";
-    return mockDiamondQualities.filter((quality) => quality.status === "Active" && quality.type === qualityType);
-  }, [form.diamondType]);
-  const estimatedPrice = numberValue(form.weightCt) * numberValue(form.perCaratRate);
-
-  function setField<K extends keyof FormState>(field: K, value: FormState[K]) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  }
-
-  function changeType(value: DiamondOrderType) {
-    setForm((current) => ({ ...current, diamondType: value, quality: "" }));
-    setErrors((current) => {
-      const next = { ...current };
-      delete next.quality;
-      return next;
-    });
-  }
-
-  function save() {
-    const next: Record<string, string> = {};
-    if (!form.clientId) next.clientId = "Select a client.";
-    if (!form.quality) next.quality = "Select a quality.";
-    if (numberValue(form.weightCt) <= 0) next.weightCt = "Enter diamond weight.";
-    if (numberValue(form.perCaratRate) <= 0) next.perCaratRate = "Enter the per-carat rate.";
-    if (!form.orderDate) next.orderDate = "Select an order date.";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    const client = mockClients.find((item) => item.id === form.clientId);
-    onSave({
-      clientId: form.clientId,
-      clientName: client?.name ?? "",
-      diamondType: form.diamondType,
-      quality: form.quality,
-      weightCt: numberValue(form.weightCt),
-      perCaratRate: numberValue(form.perCaratRate),
-      orderDate: form.orderDate,
-      targetDelivery: form.targetDelivery || null,
-      status: form.status,
-      specialInstructions: form.specialInstructions.trim(),
-      estimatedPrice,
-    });
-    onClose();
+  function save(): string | null {
+    if (!client) return "Choose the client.";
+    if (!quality) return "Choose the quality.";
+    if (num(weight) <= 0) return "Enter the diamond weight.";
+    if (!orderDate) return "Choose the order date.";
+    if (target && target < orderDate) return "Target delivery can't be before the order date.";
+    onSave({ clientName: client, diamondType: type, quality, weightCt: num(weight), perCaratRate: num(rate), orderDate, targetDelivery: target || null, status, specialInstructions: notes.trim(), estimatedPrice: estimate });
+    return null;
   }
 
   return (
-    <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
-      <DialogContent className="p-0 gap-0 !rounded-[16px] overflow-hidden border-0 shadow-2xl [&>button]:hidden sm:max-w-[560px]">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-background">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <DialogTitle className="text-[16px] font-semibold leading-tight text-foreground">Create New Diamond Order</DialogTitle>
-              <p className="mt-1 text-xs text-muted-foreground">Fill in the details for the new diamond order.</p>
-            </div>
-            <button type="button" onClick={onClose} aria-label="Close order modal" className="h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </DialogHeader>
-
-        <div className="max-h-[72dvh] overflow-y-auto px-6 py-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className={LABEL_CLASS}>Client</label>
-              <Select value={form.clientId || NONE_VALUE} onValueChange={(value) => setField("clientId", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Select client" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE_VALUE}>Select client</SelectItem>
-                  {mockClients.filter((client) => client.status === "Active").map((client) => <SelectItem key={client.id} value={client.id}>{client.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {errors.clientId && <p className="text-[11px] text-red-600 mt-1">{errors.clientId}</p>}
-            </div>
-            <div>
-              <label className={LABEL_CLASS}>Diamond Type</label>
-              <Select value={form.diamondType} onValueChange={(value) => changeType(value as DiamondOrderType)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Loose Diamond">Loose Diamond</SelectItem>
-                  <SelectItem value="Solitaire">Solitaire</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <label className={LABEL_CLASS}>Quality</label>
-            <Select value={form.quality || NONE_VALUE} onValueChange={(value) => setField("quality", value === NONE_VALUE ? "" : value)}>
-              <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Select quality" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE_VALUE}>Select quality</SelectItem>
-                {activeQualities.map((quality) => <SelectItem key={quality.id} value={quality.quality_name}>{quality.quality_name} · {quality.description}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            {errors.quality && <p className="text-[11px] text-red-600 mt-1">{errors.quality}</p>}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className={LABEL_CLASS}>Diamond Weight (carats)</label>
-              <input className={INPUT_CLASS} type="number" min="0" step="0.001" value={form.weightCt} onChange={(event) => setField("weightCt", event.target.value)} placeholder="0.000" />
-              {errors.weightCt && <p className="text-[11px] text-red-600 mt-1">{errors.weightCt}</p>}
-            </div>
-            <div>
-              <label className={LABEL_CLASS}>Per-Carat Rate (₹)</label>
-              <input className={INPUT_CLASS} type="number" min="0" step="0.01" value={form.perCaratRate} onChange={(event) => setField("perCaratRate", event.target.value)} placeholder="0.00" />
-              {errors.perCaratRate && <p className="text-[11px] text-red-600 mt-1">{errors.perCaratRate}</p>}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className={LABEL_CLASS}>Order Date</label>
-              <input className={INPUT_CLASS} type="date" value={form.orderDate} onChange={(event) => setField("orderDate", event.target.value)} />
-              {errors.orderDate && <p className="text-[11px] text-red-600 mt-1">{errors.orderDate}</p>}
-            </div>
-            <div>
-              <label className={LABEL_CLASS}>Target Delivery Date</label>
-              <input className={INPUT_CLASS} type="date" value={form.targetDelivery} onChange={(event) => setField("targetDelivery", event.target.value)} />
-            </div>
-          </div>
-
-          <div>
-            <label className={LABEL_CLASS}>Status</label>
-            <Select value={form.status} onValueChange={(value) => setField("status", value as FormState["status"])}>
-              <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {[
-                  ["pending", "Pending"],
-                  ["confirmed", "Confirmed"],
-                  ["in-progress", "In Progress"],
-                  ["ready", "Ready"],
-                ].map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <label className={LABEL_CLASS}>Estimated Price (Auto-calculated)</label>
-            <input readOnly className={`${INPUT_CLASS} bg-muted/45 text-muted-foreground tabular-nums`} value={`₹${estimatedPrice.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
-          </div>
-
-          <div>
-            <label className={LABEL_CLASS}>Special Instructions</label>
-            <textarea className="w-full min-h-[74px] resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition" value={form.specialInstructions} onChange={(event) => setField("specialInstructions", event.target.value)} placeholder="Any special requirements or notes..." />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-border bg-background px-6 py-4">
-          <button type="button" onClick={onClose} className="h-9 rounded-[10px] border border-border px-5 text-sm font-medium text-foreground hover:bg-muted/40 transition-colors">Cancel</button>
-          <button type="button" onClick={save} className="h-9 rounded-[10px] bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90 transition-colors">Create Order</button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <FormBody onSave={save} summary={[["Estimated price", estimate ? fmtINR(estimate) : "—"]]}>
+      <Field label="Client"><PartyPicker value={client} onChange={setClient} entryType="Sale" only="client" /></Field>
+      <Field label="Diamond type">
+        <Toggle<DiamondOrderType> value={type} onChange={(t) => { setType(t); setQuality(""); }} options={[{ value: "Loose Diamond", label: "Loose diamond" }, { value: "Solitaire", label: "Solitaire" }]} />
+      </Field>
+      <div className="grid grid-cols-3 gap-3">
+        <Field label="Quality"><Dropdown label="Quality" value={quality} onChange={setQuality} options={options} placeholder={options.length ? "Select quality" : "None active in Settings"} /></Field>
+        <Field label="Weight (ct)"><Num label="Weight" value={weight} onChange={setWeight} /></Field>
+        <Field label="Rate per ct (₹, optional)"><Num label="Rate per ct" placeholder="0" value={rate} onChange={setRate} /></Field>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Order date"><DateField value={orderDate} onChange={setOrderDate} max={todayISO()} /></Field>
+        <Field label="Target delivery (optional)"><DateField value={target} onChange={setTarget} /></Field>
+      </div>
+      <Field label="Status"><Dropdown label="Status" value={status} onChange={(v) => setStatus(v as OrderStatus)} options={Object.keys(STATUS_NAME)} names={STATUS_NAME} placeholder="Status" /></Field>
+      <Field label="Special instructions (optional)"><Text label="Special instructions" value={notes} onChange={setNotes} placeholder="e.g. matching pair, certificate needed" /></Field>
+    </FormBody>
   );
 }

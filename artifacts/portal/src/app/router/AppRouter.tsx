@@ -18,6 +18,7 @@ import Reports from "../../modules/reports/pages/Reports";
 import SalesManagement from "../../modules/sales/pages/SalesManagement";
 import PurchaseManagement from "../../modules/purchase/pages/PurchaseManagement";
 import DiamondQualityTracking from "../../modules/diamond/pages/DiamondQualityTracking";
+import DiamondOrders from "../../modules/diamond/pages/DiamondOrders";
 import ComingSoon from "../../pages/ComingSoon";
 import Accounts from "../../modules/accounts/pages/Accounts";
 
@@ -79,8 +80,18 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/diamond">
+          <Redirect to="/diamond/quality" />
+        </Route>
+
+        <Route path="/diamond/quality">
           <MainLayout>
             <DiamondQualityTracking />
+          </MainLayout>
+        </Route>
+
+        <Route path="/diamond/orders">
+          <MainLayout>
+            <DiamondOrders />
           </MainLayout>
         </Route>
 

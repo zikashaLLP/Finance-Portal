@@ -24,6 +24,7 @@ import {
   Landmark,
   Flame,
   Coins,
+  ClipboardList,
   FileSpreadsheet,
   ShieldAlert,
   History,
@@ -47,6 +48,11 @@ const STOCK_SUB_ITEMS: NavItem[] = [
   { name: "Import",  icon: FileSpreadsheet, path: "/stock/import" },
 ];
 
+const DIAMOND_SUB_ITEMS = [
+  { name: "Quality Tracking", icon: Gem,     path: "/diamond/quality" },
+  { name: "Orders",           icon: ClipboardList, path: "/diamond/orders" },
+];
+
 const AUDIT_SUB_ITEMS: NavItem[] = [
   { name: "Deletion Audit", icon: ShieldAlert, path: "/audit/deletions" },
   { name: "Import History", icon: History,     path: "/audit/imports"   },
@@ -63,7 +69,6 @@ const SETTINGS_SUB_ITEMS: NavItem[] = [
 
 const NAV_ITEMS: NavItem[] = [
   { name: "Silver Management",   icon: Medal,           path: "/silver"    },
-  { name: "Diamond Management",  icon: Diamond,         path: "/diamond"   },
   { name: "Purchase",            icon: ShoppingBag,     path: "/purchase"  },
   { name: "Sales",               icon: ShoppingCart,    path: "/sales"     },
   { name: "Karigar",             icon: Hammer,          path: "/karigar"   },
@@ -115,7 +120,7 @@ function NavGroup({ name, icon: Icon, root, items, location, isExpanded, labelCl
         aria-expanded={open}
         data-testid={testId(name)}
         className={cn(
-          "w-full flex items-center px-3 py-2 rounded-lg transition-colors",
+          "w-full flex items-center pl-3 pr-1 py-2 rounded-lg transition-colors",
           isExpanded ? "justify-start" : "justify-center",
           isInside
             ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
@@ -123,7 +128,7 @@ function NavGroup({ name, icon: Icon, root, items, location, isExpanded, labelCl
         )}
       >
         <Icon className={cn("h-4 w-4 shrink-0", isInside && "stroke-[2.5px]")} />
-        <span className={labelCls}>{name}</span>
+        <span className={cn(labelCls, "min-w-0 text-ellipsis", isExpanded && "tracking-tight")} title={name}>{name}</span>
         {isExpanded && (
           <span className="ml-auto shrink-0">
             {open
@@ -225,11 +230,12 @@ export default function Sidebar({ isPinned, forceCollapsed, onPinnedChange }: Si
         <nav className="space-y-0.5">
           <NavLink item={{ name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" }} {...row} />
           <NavGroup name="Gold Management" icon={Gem} root="/gold" items={GOLD_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(0, 2).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(0, 1).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          <NavGroup name="Diamond Management" icon={Diamond} root="/diamond" items={DIAMOND_SUB_ITEMS} {...row} />
           <NavGroup name="Stock Management" icon={Package} root="/stock" items={STOCK_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(2, 6).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(1, 5).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Audit" icon={ShieldAlert} root="/audit" items={AUDIT_SUB_ITEMS} {...row} />
-          {NAV_ITEMS.slice(6).map((item) => <NavLink key={item.name} item={item} {...row} />)}
+          {NAV_ITEMS.slice(5).map((item) => <NavLink key={item.name} item={item} {...row} />)}
           <NavGroup name="Settings" icon={Settings} root="/settings" items={SETTINGS_SUB_ITEMS} {...row} />
         </nav>
       </div>
