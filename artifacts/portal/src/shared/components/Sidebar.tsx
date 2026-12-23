@@ -69,8 +69,8 @@ const SETTINGS_SUB_ITEMS: NavItem[] = [
 
 const NAV_ITEMS: NavItem[] = [
   { name: "Silver Management",   icon: Medal,           path: "/silver"    },
-  { name: "Purchase",            icon: ShoppingBag,     path: "/purchase"  },
-  { name: "Sales",               icon: ShoppingCart,    path: "/sales"     },
+  { name: "Jewellery Purchase",  icon: ShoppingBag,     path: "/purchase"  },
+  { name: "Jewellery Sales",     icon: ShoppingCart,    path: "/sales"     },
   { name: "Karigar",             icon: Hammer,          path: "/karigar"   },
   { name: "Reports",             icon: BarChart2,       path: "/reports"   },
   { name: "Accounts",            icon: Wallet,          path: "/accounts"  },
