@@ -112,7 +112,10 @@ Notes:
 - The old form shows the image upload **twice**. The new form has it once.
 - Required: stock ID, item name, category, and the main weight (gold, diamond or silver). Net gold weight left empty means the same as gold weight, and can't be more than it.
 - **Category** and **Gold karat** are dropdowns. Karat: 14K, 18K, 20K, 22K, 24K.
-- A **diamond piece has gold too**: its form has a "Gold in this piece" box (gold weight, net gold weight, karat) and a "Diamonds and stones" box (diamond weight, color stone weight, diamond quality). The list shows both, e.g. "3.100g gold · 18K, 0.750ct diamond · 1D".
+- A **diamond piece has gold too**: its form has a "Gold in this piece" box (gold weight, net gold weight, karat) and a "Diamonds and stones" box.
+- **Diamonds are rows.** "Add loose diamond" or "Add solitaire" adds a row with Type, Quality, Diamond weight (ct) and Color stone weight (ct); a piece can have any number of rows and needs at least one. The box shows the total diamond and color stone weight.
+- **Quality is a dropdown from Settings → Jewellery Settings → Diamond Quality**: only Active qualities, Parcel ones for loose diamonds and Solitaire ones for solitaires. Changing a row's type clears its quality. The list is shared, so a quality added or turned off in Settings shows in the stock form straight away (saved in the browser for now; later it will load from the API in one place: `modules/settings/data/diamondQualities.ts`).
+- The list and View details show each row, e.g. "0.450ct loose · 2D, 1.000ct solitaire · VS1". Pieces saved before rows existed get one loose row with their old weight and quality.
 - The form follows the old form's order: Stock ID and Item name, Category, gold, diamonds, labour and total cost, then source, vendor, karigar, comment and images.
 - Categories are a fixed list for now: Ring, Chain, Earring, Pendant, Bracelet, Bangles, Necklace, Necklace set, Mangalsutra, Nosepin, Tanmaniya, Kadli, Other.
 
@@ -141,3 +144,4 @@ Notes:
 - `modules/stock/pages/{Gold,Diamond,Silver}StockPage.tsx`
 - `modules/audit/pages/`: `DeletionAudit.tsx`, `ImportHistory.tsx`, `RestoreItems.tsx`, `AuditTable.tsx`.
 - Reports → "Stock Tally" tab uses `modules/stock/pages/StockTallyReport.tsx`.
+

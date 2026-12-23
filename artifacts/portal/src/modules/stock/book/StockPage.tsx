@@ -10,7 +10,7 @@ import { FormModal } from "@/modules/gold/book/forms/parts";
 import { ALL_DATES, DateFilter, inRange } from "@/modules/gold/book/DateFilter";
 import { useStock } from "./StockStore";
 import { StockForm } from "./StockForm";
-import { CATEGORIES, METAL, SOURCE, STATUS, specs, type Metal, type Source, type Status, type StockPiece } from "./model";
+import { CATEGORIES, DIAMOND_KIND, METAL, SOURCE, STATUS, specs, type Metal, type Source, type Status, type StockPiece } from "./model";
 
 export const METAL_ICON: Record<Metal, React.ElementType> = { gold: Gem, diamond: Diamond, silver: Medal };
 const SOURCE_CLS: Record<Source, string> = { purchased: "bg-emerald-50 text-emerald-700", karigar: "bg-sky-50 text-sky-700", opening_stock: "bg-amber-50 text-amber-800" };
@@ -49,7 +49,7 @@ export default function StockPage({ metal }: { metal: Metal }) {
   const q = search.trim().toLowerCase();
   const rows = mine
     .filter((p) => inRange(p.addedOn, range) && (source === ALL || p.source === source) && (status === ALL || p.status === status) && (category === ALL || p.category === category))
-    .filter((p) => !q || [p.stockId, p.itemName, p.category, p.comment, p.vendor, p.karigar, p.lot, p.diamondQuality].some((t) => t.toLowerCase().includes(q)))
+    .filter((p) => !q || [p.stockId, p.itemName, p.category, p.comment, p.vendor, p.karigar, p.lot, ...p.diamonds.map((d) => d.quality)].some((t) => t.toLowerCase().includes(q)))
     .sort((a, b) => b.addedOn.localeCompare(a.addedOn) || b.createdAt.localeCompare(a.createdAt));
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const at = Math.min(page, pages);
@@ -209,7 +209,7 @@ export function PieceDetails({ piece: p, onClose, title }: { piece: StockPiece |
   const rows: [string, React.ReactNode][] = p ? [
     ["Item name", p.itemName], ["Category", p.category], ["Added on", formatDate(p.addedOn)],
     ...(p.metal !== "silver" ? [["Gold weight", `${p.goldWeight.toFixed(3)} g · ${p.karat}`], ["Net gold weight", `${p.netGoldWeight.toFixed(3)} g`]] as [string, string][] : []),
-    ...(p.metal === "diamond" ? [["Diamond weight", `${p.diamondWeight.toFixed(3)} ct`], ["Color stones", `${p.stoneWeight.toFixed(3)} ct`], ["Diamond quality", p.diamondQuality || "—"]] as [string, string][] : []),
+    ...(p.metal === "diamond" ? [...p.diamonds.map((d, i) => [`Diamond ${i + 1}`, `${DIAMOND_KIND[d.kind]} · ${d.quality || "no quality"} · ${d.weight.toFixed(3)} ct${d.stoneWeight ? ` + ${d.stoneWeight.toFixed(3)} ct stones` : ""}`]), ["Total diamond weight", `${p.diamondWeight.toFixed(3)} ct`], ["Total color stones", `${p.stoneWeight.toFixed(3)} ct`]] as [string, string][] : []),
     ...(p.metal === "silver" ? [["Silver weight", `${p.silverWeight.toFixed(3)} g`], ["Purity", String(p.silverPurity || "—")]] as [string, string][] : []),
     ["Labour", `${p.labourPct || 0}% · ${fmtINR(p.labourAmount)}`], ["Total cost", p.totalCost ? fmtINR(p.totalCost) : "—"],
     ["Source", <SourceTag key="s" s={p.source} />], ["Lot / bill", p.lot || "—"], ["Vendor", p.vendor || "—"], ["Karigar", p.karigar || "—"],

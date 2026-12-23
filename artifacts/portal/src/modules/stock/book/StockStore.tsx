@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { sameId, type Deletion, type StockPiece, type StockState, type Status } from "./model";
+import { sameId, withRows, type Deletion, type StockPiece, type StockState, type Status } from "./model";
 import { sampleStock } from "./sample";
 
 /* Saved in this browser so changes survive a refresh (frontend-only prototype). */
@@ -9,7 +9,8 @@ const USER = "Admin User"; // no login yet
 function load(): StockState {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as StockState | null;
-    if (saved && Array.isArray(saved.pieces) && Array.isArray(saved.deletions) && Array.isArray(saved.imports)) return saved;
+    if (saved && Array.isArray(saved.pieces) && Array.isArray(saved.deletions) && Array.isArray(saved.imports))
+      return { ...saved, pieces: saved.pieces.map(withRows), deletions: saved.deletions.map((d) => ({ ...d, piece: withRows(d.piece) })) };
   } catch { /* unreadable: start from the sample */ }
   return sampleStock();
 }

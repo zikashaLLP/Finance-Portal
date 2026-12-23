@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { setDiamondQualities, useDiamondQualities } from "../data/diamondQualities";
 import { cn } from "@/lib/utils";
 import { SettingsTable, type ColumnDef } from "../components/SettingsTable";
 import { FixedList } from "../components/FixedList";
@@ -261,7 +262,8 @@ const QUALITY_TYPE_COLORS: Record<string, string> = {
 };
 
 function DiamondQualitySubTable() {
-  const [data, setData]       = useState<DiamondQualityItem[]>(mockDiamondQualities);
+  const data = useDiamondQualities(); // shared with the stock forms
+  const setData = setDiamondQualities;
   const [open, setOpen]       = useState(false);
   const [editing, setEditing] = useState<DiamondQualityItem | null>(null);
   const [viewing, setViewing] = useState<DiamondQualityItem | null>(null);

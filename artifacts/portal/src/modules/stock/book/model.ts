@@ -6,6 +6,10 @@
 export type Metal = "gold" | "diamond" | "silver";
 export type Source = "purchased" | "karigar" | "opening_stock";
 export type Status = "available" | "sold";
+/** Loose diamonds are graded with Parcel qualities, solitaires with Solitaire qualities (Settings → Diamond Quality). */
+export type DiamondKind = "Parcel" | "Solitaire";
+export interface DiamondRow { id: string; kind: DiamondKind; quality: string; weight: number; stoneWeight: number }
+export const DIAMOND_KIND: Record<DiamondKind, string> = { Parcel: "Loose", Solitaire: "Solitaire" };
 
 export interface StockPiece {
   id: string;
@@ -20,9 +24,11 @@ export interface StockPiece {
   netGoldWeight: number;  // g
   karat: string;          // "18K"
   /* diamond pieces */
-  diamondWeight: number;  // ct
-  stoneWeight: number;    // color stones, ct
-  diamondQuality: string; // e.g. "1D"
+  diamonds: DiamondRow[]; // one row per lot of loose diamonds or solitaire
+  diamondWeight: number;  // ct, total of the rows
+  stoneWeight: number;    // color stones, ct, total of the rows
+  /** Old single quality, before rows existed; read only when converting. */
+  diamondQuality?: string;
   /* silver pieces */
   silverWeight: number;   // g
   silverPurity: number;   // per 1000, e.g. 925
@@ -76,7 +82,7 @@ export const SILVER_PURITIES = [925, 999, 800];
 export const blankPiece = (metal: Metal): StockPiece => ({
   id: "", metal, stockId: "", itemName: "", category: "", addedOn: "", createdAt: "",
   goldWeight: 0, netGoldWeight: 0, karat: metal === "silver" ? "" : "18K",
-  diamondWeight: 0, stoneWeight: 0, diamondQuality: "",
+  diamonds: [], diamondWeight: 0, stoneWeight: 0,
   silverWeight: 0, silverPurity: metal === "silver" ? 925 : 0,
   labourPct: 0, labourAmount: 0, totalCost: 0,
   source: "purchased", lot: "", vendor: "", karigar: "", comment: "", images: [], status: "available",
@@ -91,10 +97,21 @@ export function specs(p: StockPiece): string[] {
   const out = [`${g(p.goldWeight)} gold${p.karat ? ` · ${p.karat}` : ""}`];
   if (p.netGoldWeight > 0 && p.netGoldWeight !== p.goldWeight) out.push(`net ${g(p.netGoldWeight)}`);
   if (p.metal === "diamond") {
-    out.push(`${ct(p.diamondWeight)} diamond${p.diamondQuality ? ` · ${p.diamondQuality}` : ""}`);
-    if (p.stoneWeight > 0) out.push(`${ct(p.stoneWeight)} stones`);
+    for (const d of p.diamonds) out.push(`${ct(d.weight)} ${DIAMOND_KIND[d.kind].toLowerCase()}${d.quality ? ` · ${d.quality}` : ""}${d.stoneWeight > 0 ? ` + ${ct(d.stoneWeight)} stones` : ""}`);
   }
   return out;
+}
+
+/** Pieces saved before diamond rows existed get one loose row with their old weight and quality. */
+export function withRows(p: StockPiece): StockPiece {
+  if (Array.isArray(p.diamonds) && (p.diamonds.length > 0 || !p.diamondWeight)) {
+    /* rows saved before each row had its own color stone weight: the piece's total goes on the first row */
+    if (p.diamonds.every((d) => d.stoneWeight !== undefined)) return p;
+    return { ...p, diamonds: p.diamonds.map((d, i) => ({ ...d, stoneWeight: d.stoneWeight ?? (i === 0 ? p.stoneWeight : 0) })) };
+  }
+  const rows: DiamondRow[] = p.metal === "diamond" && p.diamondWeight > 0 ? [{ id: `${p.id}-d1`, kind: "Parcel", quality: p.diamondQuality ?? "", weight: p.diamondWeight, stoneWeight: p.stoneWeight }] : [];
+  const { diamondQuality: _old, ...rest } = p;
+  return { ...rest, diamonds: rows };
 }
 
 export const sameId = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

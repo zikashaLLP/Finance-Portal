@@ -1,5 +1,5 @@
 import { DIAMOND_STOCK, GOLD_STOCK, type StockItem } from "../data/mockStock";
-import { blankPiece, type Metal, type StockPiece, type StockState } from "./model";
+import { blankPiece, withRows, type Metal, type StockPiece, type StockState } from "./model";
 
 const CAT: [RegExp, string][] = [
   [/MANGALSUTRA/, "Mangalsutra"], [/NECKLACE|NK/, "Necklace"], [/BANGLE/, "Bangles"], [/BRACELET/, "Bracelet"], [/CHAIN/, "Chain"],
@@ -12,17 +12,18 @@ const day = (i: number) => { const d = new Date(); d.setDate(d.getDate() - i * 2
 
 function fromOld(x: StockItem, metal: Metal, i: number): StockPiece {
   const added = day(i);
-  return {
+  const source = metal === "diamond" ? "purchased" : x.source; // diamond pieces are always bought from a vendor
+  return withRows({
     ...blankPiece(metal), id: `s-${x.id}`, stockId: x.stockId, itemName: x.itemName, category: category(x.itemName),
-    addedOn: added, createdAt: `${added}T10:00:00.000Z`,
+    addedOn: added, createdAt: `${added}T00:00:00.000Z`,
     goldWeight: x.goldWeight, netGoldWeight: x.goldWeight, karat: x.karat ?? "18K",
     diamondWeight: metal === "diamond" ? x.diamondWeight : 0,
-    totalCost: x.value, source: x.source, comment: x.comment ?? "", status: x.status,
-    karigar: x.source === "karigar" ? ["Raju Soni", "Mohan Lal", "Santosh Kumar"][i % 3] : "",
-    vendor: x.source === "purchased" ? "Gold Bullion Suppliers" : "",
-    lot: x.source === "purchased" ? `PB-${1200 + i}` : "",
-    diamondQuality: metal === "diamond" ? ["1D", "2D", "VVS-EF"][i % 3] : "",
-  };
+    totalCost: x.value, source, comment: x.comment ?? "", status: x.status,
+    karigar: source === "karigar" ? ["Raju Soni", "Mohan Lal", "Santosh Kumar"][i % 3] : "",
+    vendor: source === "purchased" ? (metal === "diamond" ? ["Shree Diamonds", "Kiran Gems"][i % 2] : "Gold Bullion Suppliers") : "",
+    lot: source === "purchased" ? `PB-${1200 + i}` : "",
+    diamondQuality: metal === "diamond" ? ["1D", "2D", "SI1"][i % 3] : "",
+  } as StockPiece);
 }
 
 const SILVER: Partial<StockPiece>[] = [
@@ -37,7 +38,7 @@ export function sampleStock(): StockState {
   const pieces = [
     ...GOLD_STOCK.map((x, i) => fromOld(x, "gold", i)),
     ...DIAMOND_STOCK.map((x, i) => fromOld(x, "diamond", i)),
-    ...SILVER.map((x, i) => { const added = day(i * 3); return { ...blankPiece("silver"), id: `s-sv${i}`, addedOn: added, createdAt: `${added}T10:00:00.000Z`, ...x } as StockPiece; }),
+    ...SILVER.map((x, i) => { const added = day(i * 3); return { ...blankPiece("silver"), id: `s-sv${i}`, addedOn: added, createdAt: `${added}T00:00:00.000Z`, ...x } as StockPiece; }),
   ];
   const deletedAt = (i: number) => `${day(i)}T16:30:00.000Z`;
   return {
