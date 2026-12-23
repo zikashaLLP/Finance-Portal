@@ -92,7 +92,6 @@ const addDays = (n: number) => {
   return d.toISOString().split("T")[0];
 };
 
-type PageTab = "transaction" | "karigar" | "material" | "tally";
 
 /* ── TRANSACTION REPORTS PANEL ── */
 function TransactionReportsPanel() {
@@ -282,65 +281,10 @@ function TransactionReportsPanel() {
   );
 }
 
-/* ── MAIN ── */
-export default function Reports() {
-  const [pageTab, setPageTab] = useState<PageTab>("transaction");
-
-  const PAGE_TABS: { key: PageTab; label: string }[] = [
-    { key: "transaction", label: "Transaction Reports" },
-    { key: "karigar",     label: "Karigar Reports"     },
-    { key: "material",    label: "Material Report"     },
-    { key: "tally",       label: "Stock Tally"         },
-  ];
-
-  return (
-    <div className="w-full flex flex-col h-full">
-      {/* Header */}
-      <div className="px-8 pt-6 pb-0 border-b border-border shrink-0">
-
-        {/* Tab bar */}
-        <div className="flex items-center gap-0 overflow-x-auto no-scrollbar">
-          {PAGE_TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setPageTab(t.key)}
-              className={cn(
-                "px-5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap",
-                pageTab === t.key
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Tab content */}
-      {pageTab === "transaction" && (
-        <div className="flex-1 overflow-y-auto no-scrollbar p-8">
-          <TransactionReportsPanel />
-        </div>
-      )}
-
-      {pageTab === "karigar" && (
-        <div className="flex-1 min-h-0">
-          <KarigarReports />
-        </div>
-      )}
-
-      {pageTab === "material" && (
-        <div className="flex-1 min-h-0">
-          <MaterialReport />
-        </div>
-      )}
-
-      {pageTab === "tally" && (
-        <div className="flex-1 min-h-0">
-          <StockTallyReport />
-        </div>
-      )}
-    </div>
-  );
+/* ── each former tab is now its own page in the Reports menu ── */
+export function TransactionReportsPage() {
+  return <div className="h-full overflow-y-auto no-scrollbar p-8"><TransactionReportsPanel /></div>;
 }
+export function KarigarReportsPage() { return <div className="h-full min-h-0"><KarigarReports /></div>; }
+export function MaterialReportPage() { return <div className="h-full min-h-0"><MaterialReport /></div>; }
+export function StockTallyPage() { return <div className="h-full min-h-0"><StockTallyReport /></div>; }

@@ -398,3 +398,10 @@
     inset: -1px;
   }
 }
+
+/* Reports → Print: print only the report, not the menu or top bar */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; height: auto; overflow: visible; padding: 0; }
+}
