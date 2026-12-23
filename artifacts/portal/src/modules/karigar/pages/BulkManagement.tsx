@@ -10,9 +10,8 @@ import {
 import { cn } from "@/lib/utils";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
 import { mockKarigars } from "../data/mockKarigar";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
+/* forms open in the right side panel, like the rest of the app */
+import { Sheet as Dialog, SheetContent, SheetHeader as DialogHeader, SheetTitle as DialogTitle } from "@/components/ui/sheet";
 
 /* ═══════════════════════════════════════════════
    TYPES & MOCK DATA
@@ -76,7 +75,7 @@ function CreateLotModal({ open, onClose, onAdd }: {
   const [cost, setCost]           = useState("");
   const [dueDate, setDueDate]     = useState("");
 
-  const inputCls = "w-full h-10 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/20";
+  const inputCls = "w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:bg-white focus:border-zinc-300 focus:ring-2 focus:ring-foreground/10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none";
 
   function reset() {
     setKarigar(""); setClient(""); setJewType("Gold Jewellery");
@@ -100,13 +99,13 @@ function CreateLotModal({ open, onClose, onAdd }: {
     reset(); onClose();
   }
 
-  const selectCls = "h-10 rounded-lg border-border text-sm";
+  const selectCls = "h-10 rounded-lg border-zinc-200 bg-zinc-50 text-sm";
   const canAdd = karigar && client && desc && pieces;
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
-      <DialogContent className="max-w-2xl rounded-2xl p-0 gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[680px] flex flex-col overflow-y-auto bg-card border-l border-border">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left space-y-0">
           <DialogTitle className="text-[15px] font-semibold text-foreground">Create Lot Order</DialogTitle>
           <p className="text-[11px] text-muted-foreground mt-0.5">Create a new bulk manufacturing lot</p>
         </DialogHeader>
@@ -162,7 +161,7 @@ function CreateLotModal({ open, onClose, onAdd }: {
             <input type="text" placeholder="DD/MM/YYYY" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+        <div className="mt-auto flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-card shrink-0">
           <button onClick={() => { reset(); onClose(); }} className="h-9 px-4 rounded-lg text-sm font-medium border border-border hover:bg-muted/40 transition-colors">Cancel</button>
           <button onClick={handleAdd} disabled={!canAdd}
             className={cn("h-9 px-5 rounded-lg text-sm font-medium transition-colors",
@@ -170,7 +169,7 @@ function CreateLotModal({ open, onClose, onAdd }: {
             Create Lot
           </button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }
@@ -189,8 +188,8 @@ function LotDetailModal({ lot, onClose }: { lot: LotOrder | null; onClose: () =>
   );
   return (
     <Dialog open={!!lot} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-md rounded-2xl p-0 gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[520px] flex flex-col overflow-y-auto bg-card border-l border-border">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left space-y-0">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-[15px] font-semibold text-foreground">{lot.lotNumber}</DialogTitle>
             <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border", sm.cls)}>
@@ -215,7 +214,7 @@ function LotDetailModal({ lot, onClose }: { lot: LotOrder | null; onClose: () =>
             Close
           </button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }
@@ -229,14 +228,14 @@ function IssueDiamondsModal({ open, onClose }: { open: boolean; onClose: () => v
   const [quality, setQuality]       = useState("CVD");
   const [weight, setWeight]         = useState("");
   const [comment, setComment]       = useState("");
-  const inputCls = "w-full h-10 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/20";
+  const inputCls = "w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:bg-white focus:border-zinc-300 focus:ring-2 focus:ring-foreground/10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none";
 
   function reset() { setLotNumber(""); setKarigar(""); setQuality("CVD"); setWeight(""); setComment(""); }
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
-      <DialogContent className="max-w-md rounded-2xl p-0 gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[520px] flex flex-col overflow-y-auto bg-card border-l border-border">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left space-y-0">
           <DialogTitle className="text-[15px] font-semibold text-foreground">Issue Diamonds</DialogTitle>
           <p className="text-[11px] text-muted-foreground mt-0.5">Issue loose diamonds against a lot</p>
         </DialogHeader>
@@ -248,7 +247,7 @@ function IssueDiamondsModal({ open, onClose }: { open: boolean; onClose: () => v
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1.5">Karigar</label>
             <Select value={karigar} onValueChange={setKarigar}>
-              <SelectTrigger className="h-10 rounded-lg border-border text-sm"><SelectValue placeholder="Select karigar" /></SelectTrigger>
+              <SelectTrigger className="h-10 rounded-lg border-zinc-200 bg-zinc-50 text-sm"><SelectValue placeholder="Select karigar" /></SelectTrigger>
               <SelectContent>{mockKarigars.map((k) => <SelectItem key={k.id} value={k.name}>{k.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -256,7 +255,7 @@ function IssueDiamondsModal({ open, onClose }: { open: boolean; onClose: () => v
             <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1.5">Quality</label>
               <Select value={quality} onValueChange={setQuality}>
-                <SelectTrigger className="h-10 rounded-lg border-border text-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 rounded-lg border-zinc-200 bg-zinc-50 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>{["CVD","2D","3D","Natural"].map((q) => <SelectItem key={q} value={q}>{q}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -270,13 +269,13 @@ function IssueDiamondsModal({ open, onClose }: { open: boolean; onClose: () => v
             <input type="text" placeholder="Optional note" value={comment} onChange={(e) => setComment(e.target.value)} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+        <div className="mt-auto flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-card shrink-0">
           <button onClick={() => { reset(); onClose(); }} className="h-9 px-4 rounded-lg text-sm font-medium border border-border hover:bg-muted/40 transition-colors">Cancel</button>
           <button onClick={() => { reset(); onClose(); }} className="h-9 px-5 rounded-lg bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">
             Issue Diamonds
           </button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }
@@ -290,13 +289,13 @@ function ProcessReceiptModal({ open, onClose }: { open: boolean; onClose: () => 
   const [grossWt, setGrossWt]     = useState("");
   const [netWt, setNetWt]         = useState("");
   const [labour, setLabour]       = useState("");
-  const inputCls = "w-full h-10 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/20";
+  const inputCls = "w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:bg-white focus:border-zinc-300 focus:ring-2 focus:ring-foreground/10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none";
   function reset() { setLotNumber(""); setKarigar(""); setGrossWt(""); setNetWt(""); setLabour(""); }
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
-      <DialogContent className="max-w-md rounded-2xl p-0 gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[520px] flex flex-col overflow-y-auto bg-card border-l border-border">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left space-y-0">
           <DialogTitle className="text-[15px] font-semibold text-foreground">Process Receipt</DialogTitle>
           <p className="text-[11px] text-muted-foreground mt-0.5">Record completed jewellery receipt from karigar</p>
         </DialogHeader>
@@ -308,7 +307,7 @@ function ProcessReceiptModal({ open, onClose }: { open: boolean; onClose: () => 
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1.5">Karigar</label>
             <Select value={karigar} onValueChange={setKarigar}>
-              <SelectTrigger className="h-10 rounded-lg border-border text-sm"><SelectValue placeholder="Select karigar" /></SelectTrigger>
+              <SelectTrigger className="h-10 rounded-lg border-zinc-200 bg-zinc-50 text-sm"><SelectValue placeholder="Select karigar" /></SelectTrigger>
               <SelectContent>{mockKarigars.map((k) => <SelectItem key={k.id} value={k.name}>{k.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -327,13 +326,13 @@ function ProcessReceiptModal({ open, onClose }: { open: boolean; onClose: () => 
             <input type="number" placeholder="0" value={labour} onChange={(e) => setLabour(e.target.value)} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+        <div className="mt-auto flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-card shrink-0">
           <button onClick={() => { reset(); onClose(); }} className="h-9 px-4 rounded-lg text-sm font-medium border border-border hover:bg-muted/40 transition-colors">Cancel</button>
           <button onClick={() => { reset(); onClose(); }} className="h-9 px-5 rounded-lg bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">
             Process Receipt
           </button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }
@@ -344,8 +343,8 @@ function ProcessReceiptModal({ open, onClose }: { open: boolean; onClose: () => 
 function OrderFormModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-2xl rounded-2xl p-0 gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[680px] flex flex-col overflow-y-auto bg-card border-l border-border">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border text-left space-y-0">
           <DialogTitle className="text-[15px] font-semibold text-foreground">Manufacturing Order Form</DialogTitle>
           <p className="text-[11px] text-muted-foreground mt-0.5">Printable lot manufacturing order form</p>
         </DialogHeader>
@@ -356,11 +355,11 @@ function OrderFormModal({ open, onClose }: { open: boolean; onClose: () => void 
           <p className="text-sm font-medium text-foreground mb-1">Order Form Preview</p>
           <p className="text-xs text-muted-foreground">Select a lot to generate a printable order form</p>
         </div>
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-border">
+        <div className="mt-auto flex items-center justify-end gap-3 px-6 py-4 border-t border-border bg-card shrink-0">
           <button onClick={onClose} className="h-9 px-4 rounded-lg text-sm font-medium border border-border hover:bg-muted/40 transition-colors">Close</button>
           <button className="h-9 px-5 rounded-lg bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">Print Form</button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }

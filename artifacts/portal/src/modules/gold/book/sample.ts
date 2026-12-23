@@ -1,3 +1,4 @@
+import { SAMPLE_GOLD_MOVES } from "@/modules/jewellery/data/sample";
 import { GST, numberLots, coinWeight, fine, avgPurity, type BookEntry, type BookState, type CoinRow, type Opening } from "./model";
 
 const blank = { pure: { weight: 0, purity: 999 }, mixed: { weight: 0, purity: 916 }, melted: { weight: 0, purity: 999 }, coins: [] as CoinRow[] };
@@ -28,6 +29,8 @@ export function sampleBook(): BookState {
       coins: opening({ note: "Counted on 1 Dec", coins: [{ unit: 4, purity: 999, pieces: 10, rate: 0 }, { unit: 5, purity: 999, pieces: 8, rate: 0 }, { unit: 8, purity: 916, pieces: 5, rate: 0 }] }),
     },
     entries: [
+      /* gold issued on the sample work orders (Karigar Management → Work Orders) */
+      ...SAMPLE_GOLD_MOVES.map((g) => entry(g)),
       /* pure gold */
       entry({ section: "pure", kind: "purchase", date: "2026-12-02", party: "Gold Bullion Suppliers", weight: 100, purity: 995, rate: 7600, payment: "Cash", note: "995 bar" }),
       entry({ section: "pure", kind: "purchase", date: "2026-12-07", party: "Precious Metals Co.", weight: 200, purity: 999, rate: 7420, payment: "RTGS", note: "Refinery purchase" }),

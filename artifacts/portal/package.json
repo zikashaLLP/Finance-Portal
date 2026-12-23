@@ -74,6 +74,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
-    "exceljs": "^4.4.0"
+    "exceljs": "^4.4.0",
+    "jspdf": "2.5.2"
   }
 }
