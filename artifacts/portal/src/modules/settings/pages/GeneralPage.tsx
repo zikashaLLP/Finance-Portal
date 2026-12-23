@@ -19,7 +19,6 @@ import {
   mockJewelleryTypes,
   mockGoldPurity,
   mockDiamondFilters,
-  mockDiamondQualities,
   type JewelleryCategory,
   type JewelleryTypeItem,
   type GoldPurityItem,

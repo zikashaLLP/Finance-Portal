@@ -4,40 +4,10 @@ import { toast } from "sonner";
 import { cn, formatDate } from "@/lib/utils";
 import ConfirmDelete from "../components/ConfirmDelete";
 import AnimatedMetricCard from "@/shared/components/AnimatedMetricCard";
-import DiamondOrderModal, { STATUS_NAME, type DiamondOrderFormValues, type DiamondOrderType, type OrderStatus } from "../components/DiamondOrderModal";
+import DiamondOrderModal, { STATUS_NAME, type DiamondOrderFormValues, type OrderStatus } from "../components/DiamondOrderModal";
+import { setDiamondState, stockFor, useDiamondState, type Order } from "../data/diamondBook";
 
 /* ── DATA ── */
-
-type Order = {
-  id: string;
-  orderNo: number;
-  client: string;
-  quality: string;
-  weightCt: number;
-  soldCt: number;
-  estimatedPrice: number | null;
-  orderDate: string;
-  targetDelivery: string | null;
-  status: OrderStatus;
-  diamondType?: DiamondOrderType;
-  perCaratRate?: number;
-  specialInstructions?: string;
-};
-
-const ORDERS: Order[] = [
-  { id:"o1",  orderNo:2012, client:"JIMIT BHAI CLIENT",          quality:"1D",        weightCt:0.800,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-06",   targetDelivery:null, status:"confirmed"  },
-  { id:"o2",  orderNo:2011, client:"JAYANT KAKA",                quality:"CVD",       weightCt:0.000,  soldCt:0,      estimatedPrice:595174.31,  orderDate:"2026-04-18",  targetDelivery:null, status:"completed"  },
-  { id:"o3",  orderNo:2010, client:"RAMESH SHAH",                quality:"2D",        weightCt:0.500,  soldCt:0,      estimatedPrice:12500,      orderDate:"2026-07-01",   targetDelivery:null, status:"pending"    },
-  { id:"o4",  orderNo:2009, client:"PRIYA MEHTA",                quality:"SHADE",     weightCt:1.200,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-28",  targetDelivery:null, status:"pending"    },
-  { id:"o5",  orderNo:2008, client:"ANKIT C/F BHAVESH",          quality:"1D",        weightCt:0.300,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-25",  targetDelivery:null, status:"pending"    },
-  { id:"o6",  orderNo:2007, client:"DEEPA MAM",                  quality:"CVD",       weightCt:0.800,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-22",  targetDelivery:null, status:"pending"    },
-  { id:"o7",  orderNo:2006, client:"HEENA KHATRI",               quality:"VVS1", diamondType:"Solitaire", weightCt:0.500,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-20",  targetDelivery:null, status:"pending"    },
-  { id:"o8",  orderNo:2005, client:"BISMI (BHAVESH)",            quality:"2D",        weightCt:1.000,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-18",  targetDelivery:null, status:"pending"    },
-  { id:"o9",  orderNo:2004, client:"TEJAL SOMAIYA",              quality:"CVD",       weightCt:0.600,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-15",  targetDelivery:null, status:"pending"    },
-  { id:"o10", orderNo:2003, client:"VARSHA TESSI",               quality:"4D",        weightCt:1.500,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-12",  targetDelivery:null, status:"pending"    },
-  { id:"o11", orderNo:2002, client:"DHEERAJ M",                  quality:"1D",        weightCt:0.300,  soldCt:0,      estimatedPrice:null,       orderDate:"2026-06-10",  targetDelivery:null, status:"confirmed"  },
-  { id:"o12", orderNo:2001, client:"SUSHMA GUPTA",               quality:"CVD",       weightCt:2.000,  soldCt:2.000,  estimatedPrice:180000,     orderDate:"2026-05-28",  targetDelivery:null, status:"delivered"  },
-];
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   pending:     "bg-amber-100 text-amber-700",
@@ -64,7 +34,9 @@ type Tab = "all" | "pending" | "confirmed" | "in-progress" | "ready" | "delivere
 
 export default function DiamondOrders() {
   const [tab, setTab] = useState<Tab>("all");
-  const [orders, setOrders] = useState<Order[]>(ORDERS);
+  const store = useDiamondState();
+  const orders = store.orders;
+  const setOrders = (f: (o: Order[]) => Order[]) => setDiamondState((s) => ({ ...s, orders: f(s.orders) }));
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
   const [deleting, setDeleting] = useState<Order | null>(null);
@@ -84,6 +56,13 @@ export default function DiamondOrders() {
     : tab === "delivered"
     ? orders.filter(o => o.status === "delivered" || o.status === "completed")
     : orders.filter(o => o.status === tab);
+
+  /** Delivered / completed takes carats out of stock: there must be enough of that quality. */
+  function stockProblem(form: DiamondOrderFormValues): string | null {
+    if (form.status !== "delivered" && form.status !== "completed") return null;
+    const have = stockFor(store, form.quality, editing?.id);
+    return form.weightCt > have + 1e-9 ? `Only ${have.toFixed(3)} ct of ${form.quality} is in stock, so this can't be delivered yet. Add a purchase first.` : null;
+  }
 
   function handleSaveOrder(form: DiamondOrderFormValues) {
     const values = {
@@ -119,9 +98,9 @@ export default function DiamondOrders() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Diamond className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-2xl font-semibold text-foreground tracking-tight">Diamond Orders</h1>
+            <h1 className="text-2xl font-semibold text-foreground tracking-tight">Diamond Sales</h1>
           </div>
-          <p className="text-sm text-muted-foreground">Manage client diamond orders and track their progress</p>
+          <p className="text-sm text-muted-foreground">Diamond sales to clients: orders and their progress. Delivered sales take carats out of stock.</p>
         </div>
         <button onClick={() => { setEditing(null); setFormOpen(true); }} className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">
           <Plus className="h-3.5 w-3.5" />
@@ -157,7 +136,7 @@ export default function DiamondOrders() {
         {/* TABLE CARD */}
         <div className="bg-card border border-border rounded-xl overflow-hidden">
           <div className="px-6 py-4 border-b border-border">
-            <p className="text-sm font-semibold text-foreground mb-3">Diamond Orders</p>
+            <p className="text-sm font-semibold text-foreground mb-3">Sales orders</p>
             <p className="text-xs text-muted-foreground -mt-2 mb-3">View and manage all diamond orders by status</p>
             {/* Tab bar */}
             <div className="flex items-center gap-1">
@@ -277,6 +256,7 @@ export default function DiamondOrders() {
         orderNo={nextOrderNo}
         onClose={() => { setFormOpen(false); setEditing(null); }}
         onSave={handleSaveOrder}
+        check={stockProblem}
       />
       <ConfirmDelete what={deleting ? `order ${deleting.orderNo}` : null} detail={deleting ? `${deleting.client} · ${deleting.weightCt.toFixed(3)} ct ${deleting.quality}. This can't be undone.` : undefined}
         onCancel={() => setDeleting(null)} onConfirm={doDelete} />

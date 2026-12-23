@@ -28,21 +28,23 @@ const str = (n?: number | null) => (n ? String(n) : "");
 const num = (s: string) => Number(s) || 0;
 
 /** Side panel for a new order or for editing one. `editing` holds the order's current values. */
-export default function DiamondOrderModal({ open, editing, orderNo, onClose, onSave }: {
+export default function DiamondOrderModal({ open, editing, orderNo, onClose, onSave, check }: {
   open: boolean; editing: (Partial<DiamondOrderFormValues> & { orderNo: number }) | null; orderNo: number;
   onClose: () => void; onSave: (order: DiamondOrderFormValues) => void;
+  /** Extra rule from the page (e.g. enough stock); returns an error to show, or null. */
+  check?: (order: DiamondOrderFormValues) => string | null;
 }) {
   return (
     <FormModal open={open} onClose={onClose} icon={<ClipboardList className="h-5 w-5" />} tone="bg-violet-50"
       title={editing ? `Edit order ${editing.orderNo}` : "New diamond order"}
       subtitle={editing ? "Change the order or move it to the next status" : `Order ${orderNo} · a client's diamond order`}
       saveLabel={editing ? "Save changes" : "Create order"}>
-      {open && <Body key={editing?.orderNo ?? "new"} editing={editing} onSave={(o) => { onSave(o); onClose(); }} />}
+      {open && <Body key={editing?.orderNo ?? "new"} editing={editing} check={check} onSave={(o) => { onSave(o); onClose(); }} />}
     </FormModal>
   );
 }
 
-function Body({ editing, onSave }: { editing: Partial<DiamondOrderFormValues> | null; onSave: (o: DiamondOrderFormValues) => void }) {
+function Body({ editing, onSave, check }: { editing: Partial<DiamondOrderFormValues> | null; onSave: (o: DiamondOrderFormValues) => void; check?: (o: DiamondOrderFormValues) => string | null }) {
   const qualities = useDiamondQualities();
   const [client, setClient] = useState(editing?.clientName ?? "");
   const [type, setType] = useState<DiamondOrderType>(editing?.diamondType ?? "Loose Diamond");
@@ -65,7 +67,10 @@ function Body({ editing, onSave }: { editing: Partial<DiamondOrderFormValues> | 
     if (num(weight) <= 0) return "Enter the diamond weight.";
     if (!orderDate) return "Choose the order date.";
     if (target && target < orderDate) return "Target delivery can't be before the order date.";
-    onSave({ clientName: client, diamondType: type, quality, weightCt: num(weight), perCaratRate: num(rate), orderDate, targetDelivery: target || null, status, specialInstructions: notes.trim(), estimatedPrice: estimate });
+    const order: DiamondOrderFormValues = { clientName: client, diamondType: type, quality, weightCt: num(weight), perCaratRate: num(rate), orderDate, targetDelivery: target || null, status, specialInstructions: notes.trim(), estimatedPrice: estimate };
+    const problem = check?.(order);
+    if (problem) return problem;
+    onSave(order);
     return null;
   }
 
