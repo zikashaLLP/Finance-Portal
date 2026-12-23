@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, LockKeyhole, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet as Dialog, SheetContent, SheetHeader as DialogHeader, SheetTitle as DialogTitle } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { mockClients } from "../../settings/data/mockClients";
 import {
@@ -72,9 +72,12 @@ const EMPTY_FORM: FormState = {
 };
 
 const INPUT_CLASS =
-  "w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition";
+  "w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none placeholder:text-muted-foreground/70 hover:border-zinc-300 focus:outline-none focus:bg-white focus:border-zinc-400 focus:ring-2 focus:ring-foreground/10 transition-colors";
+const SELECT_CLASS =
+  "h-10 w-full rounded-lg border-zinc-200 bg-zinc-50 text-sm shadow-none hover:border-zinc-300 focus:ring-2 focus:ring-foreground/10 focus:border-zinc-400 data-[placeholder]:text-muted-foreground/70";
 const LABEL_CLASS = "block text-[12px] font-medium text-foreground mb-1.5";
-const READONLY_CLASS = "w-full h-9 px-3 rounded-lg border border-border bg-muted/45 text-sm text-muted-foreground tabular-nums";
+const READONLY_CLASS =
+  "w-full h-10 px-3 rounded-lg border border-dashed border-zinc-200 bg-transparent text-sm text-muted-foreground tabular-nums flex items-center";
 const NONE_VALUE = "__none__";
 
 const activeClients = mockClients.filter((client) => client.status === "Active");
@@ -193,8 +196,8 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
-      <DialogContent className="p-0 gap-0 !rounded-[16px] overflow-hidden border-0 shadow-2xl [&>button]:hidden sm:max-w-[680px]">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-background">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[680px] flex flex-col bg-card border-l border-border [&>button]:hidden">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-white shrink-0 space-y-0 text-left">
           <div className="flex items-start justify-between gap-3">
             <div>
               <DialogTitle className="text-[16px] font-semibold leading-tight text-foreground">Create New Sale</DialogTitle>
@@ -206,7 +209,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
           </div>
         </DialogHeader>
 
-        <div className="max-h-[72dvh] overflow-y-auto px-6 py-5 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
             <p className="text-xs font-semibold text-sky-800">Stock-based sales only</p>
             <p className="mt-1 text-[11px] leading-relaxed text-sky-700">Gold and diamond jewellery sales must use an available stock item with its configured specifications.</p>
@@ -218,7 +221,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
             </Field>
             <Field label="Customer">
               <Select value={form.customerId || NONE_VALUE} onValueChange={(value) => setField("customerId", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Select customer" /></SelectTrigger>
+                <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select customer" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>Walk-in Customer</SelectItem>
                   {activeClients.map((client) => <SelectItem key={client.id} value={client.id}>{client.name}</SelectItem>)}
@@ -247,7 +250,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
           {isInventorySale ? (
             <Field label={`${form.saleType} Stock Item`} error={errors.stockItem}>
               <Select value={form.stockItem || NONE_VALUE} onValueChange={(value) => setField("stockItem", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Search available stock item" /></SelectTrigger>
+                <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Search available stock item" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>Select stock item</SelectItem>
                   {stockOptions.map((item) => (
@@ -272,7 +275,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Gold Purity" error={errors.goldPurity}>
                   <Select value={form.goldPurity || NONE_VALUE} onValueChange={(value) => setField("goldPurity", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background"><SelectValue placeholder="Select purity" /></SelectTrigger>
+                    <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select purity" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>Select purity</SelectItem>
                       {activeGoldPurity.map((item) => <SelectItem key={item.id} value={item.karat}>{item.karat} · {item.purity}%</SelectItem>)}
@@ -281,7 +284,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
                 </Field>
                 <Field label="Jewellery Type">
                   <Select value={form.jewelleryType || NONE_VALUE} onValueChange={(value) => setField("jewelleryType", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background"><SelectValue placeholder="Select type" /></SelectTrigger>
+                    <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select type" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>Select jewellery type</SelectItem>
                       {jewelleryTypes.map((item) => <SelectItem key={item.id} value={item.name}>{item.name}</SelectItem>)}
@@ -298,7 +301,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Field label="Diamond Quality" error={errors.diamondQuality}>
                   <Select value={form.diamondQuality || NONE_VALUE} onValueChange={(value) => setField("diamondQuality", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background"><SelectValue placeholder="Select quality" /></SelectTrigger>
+                    <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select quality" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE_VALUE}>Select quality</SelectItem>
                       {activeDiamondQualities.map((item) => <SelectItem key={item.id} value={item.quality_name}>{item.quality_name} · {item.type}</SelectItem>)}
@@ -319,7 +322,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Diamond Quality" error={errors.diamondQuality}>
                 <Select value={form.diamondQuality || NONE_VALUE} onValueChange={(value) => setField("diamondQuality", value === NONE_VALUE ? "" : value)}>
-                  <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Select quality" /></SelectTrigger>
+                  <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select quality" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE_VALUE}>Select quality</SelectItem>
                     {activeDiamondQualities.map((item) => <SelectItem key={item.id} value={item.quality_name}>{item.quality_name} · {item.type}</SelectItem>)}
@@ -342,7 +345,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
             </Field>
             <Field label="GST Percentage">
               <Select value={form.gstPercentage} onValueChange={(value) => setField("gstPercentage", value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger className={SELECT_CLASS}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {["0", "3", "5", "18"].map((rate) => <SelectItem key={rate} value={rate}>{rate}%{rate === "3" ? " (Gold/Diamond Jewellery)" : ""}</SelectItem>)}
                 </SelectContent>
@@ -356,7 +359,7 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
             </Field>
             <Field label="Payment Mode" error={errors.paymentMode}>
               <Select value={form.paymentMode || NONE_VALUE} onValueChange={(value) => setField("paymentMode", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm"><SelectValue placeholder="Select payment mode" /></SelectTrigger>
+                <SelectTrigger className={SELECT_CLASS}><SelectValue placeholder="Select payment mode" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE_VALUE}>Select payment mode</SelectItem>
                   {["Cash", "Bank Transfer", "UPI", "Credit", "Cheque"].map((mode) => <SelectItem key={mode} value={mode}>{mode}</SelectItem>)}
@@ -369,11 +372,11 @@ export default function SaleModal({ open, onClose, onSave }: SaleModalProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border bg-background px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-border bg-white px-6 py-3.5 shrink-0">
           <button type="button" onClick={onClose} className="h-9 rounded-[10px] border border-border px-5 text-sm font-medium text-foreground hover:bg-muted/40 transition-colors">Cancel</button>
           <button type="button" onClick={handleSave} className="h-9 rounded-[10px] bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90 transition-colors">Create Sale</button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }

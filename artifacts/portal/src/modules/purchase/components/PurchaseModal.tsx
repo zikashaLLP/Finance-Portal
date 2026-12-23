@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, ImagePlus, LockKeyhole, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet as Dialog, SheetContent, SheetHeader as DialogHeader, SheetTitle as DialogTitle } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -95,10 +95,12 @@ const EMPTY_FORM: FormState = {
 };
 
 const INPUT_CLASS =
-  "w-full h-9 px-3 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition";
+  "w-full h-10 px-3 rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-foreground tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none placeholder:text-muted-foreground/70 hover:border-zinc-300 focus:outline-none focus:bg-white focus:border-zinc-400 focus:ring-2 focus:ring-foreground/10 transition-colors";
+const SELECT_CLASS =
+  "h-10 w-full rounded-lg border-zinc-200 bg-zinc-50 text-sm shadow-none hover:border-zinc-300 focus:ring-2 focus:ring-foreground/10 focus:border-zinc-400 data-[placeholder]:text-muted-foreground/70";
 const LABEL_CLASS = "block text-[12px] font-medium text-foreground mb-1.5";
 const READONLY_CLASS =
-  "w-full h-9 px-3 rounded-lg border border-border bg-muted/45 text-sm text-muted-foreground tabular-nums";
+  "w-full h-10 px-3 rounded-lg border border-dashed border-zinc-200 bg-transparent text-sm text-muted-foreground tabular-nums flex items-center";
 const ERROR_CLASS = "text-[11px] text-red-600 mt-1";
 const NONE_VALUE = "__none__";
 
@@ -284,8 +286,8 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
 
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
-      <DialogContent className="p-0 gap-0 !rounded-[16px] overflow-hidden border-0 shadow-2xl [&>button]:hidden sm:max-w-[760px]">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-background">
+      <SheetContent side="right" aria-describedby={undefined} className="p-0 gap-0 w-full sm:max-w-[760px] flex flex-col bg-card border-l border-border [&>button]:hidden">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-white shrink-0 space-y-0 text-left">
           <div className="flex items-start justify-between gap-3">
             <div>
               <DialogTitle className="text-[16px] font-semibold leading-tight text-foreground">
@@ -307,11 +309,11 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
           </div>
         </DialogHeader>
 
-        <div className="max-h-[72dvh] overflow-y-auto px-6 py-5 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Field label="Purchase Source" error={errors.source}>
               <Select value={form.source} onValueChange={(value) => handleSourceChange(value as PurchaseSource)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm" data-testid="select-purchase-source">
+                <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-source">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -322,7 +324,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
             </Field>
             <Field label={`${form.source} Name`} error={errors.sellerId}>
               <Select value={form.sellerId || NONE_VALUE} onValueChange={(value) => setField("sellerId", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm" data-testid="select-purchase-seller">
+                <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-seller">
                   <SelectValue placeholder={`Select ${form.source.toLowerCase()}`} />
                 </SelectTrigger>
                 <SelectContent>
@@ -349,7 +351,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
               <Select value={form.itemType || NONE_VALUE} onValueChange={(value) => {
                 if (value !== NONE_VALUE) handleItemTypeChange(value as PurchaseItemType);
               }}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm" data-testid="select-purchase-item-type">
+                <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-item-type">
                   <SelectValue placeholder="Select item type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -423,7 +425,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Diamond Quality" error={errors.diamondQuality}>
                   <Select value={form.diamondQuality || NONE_VALUE} onValueChange={(value) => setField("diamondQuality", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background" data-testid="select-purchase-diamond-quality">
+                    <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-diamond-quality">
                       <SelectValue placeholder="Select quality" />
                     </SelectTrigger>
                     <SelectContent>
@@ -459,7 +461,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Field label={`Gold Purity${form.itemType === "Diamond Jewellery" ? " (Optional)" : ""}`} error={errors.goldPurity}>
                   <Select value={form.goldPurity || NONE_VALUE} onValueChange={(value) => setField("goldPurity", value === NONE_VALUE ? "" : value)}>
-                    <SelectTrigger className="h-9 rounded-lg border-border text-sm bg-background" data-testid="select-purchase-gold-purity">
+                    <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-gold-purity">
                       <SelectValue placeholder="Select purity" />
                     </SelectTrigger>
                     <SelectContent>
@@ -522,7 +524,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
             </Field>
             <Field label="Payment Mode" error={errors.paymentMode}>
               <Select value={form.paymentMode || NONE_VALUE} onValueChange={(value) => setField("paymentMode", value === NONE_VALUE ? "" : value)}>
-                <SelectTrigger className="h-9 rounded-lg border-border text-sm" data-testid="select-purchase-payment-mode">
+                <SelectTrigger className={SELECT_CLASS} data-testid="select-purchase-payment-mode">
                   <SelectValue placeholder="Select payment mode" />
                 </SelectTrigger>
                 <SelectContent>
@@ -540,7 +542,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Comment">
               <textarea
-                className="w-full min-h-[72px] resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition"
+                className="w-full min-h-[76px] resize-none rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm placeholder:text-muted-foreground/70 hover:border-zinc-300 focus:outline-none focus:bg-white focus:border-zinc-400 focus:ring-2 focus:ring-foreground/10 transition-colors"
                 value={form.comment}
                 onChange={(event) => setField("comment", event.target.value)}
                 placeholder="Short note about this purchase"
@@ -549,7 +551,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
             </Field>
             <Field label="Notes">
               <textarea
-                className="w-full min-h-[72px] resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition"
+                className="w-full min-h-[76px] resize-none rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm placeholder:text-muted-foreground/70 hover:border-zinc-300 focus:outline-none focus:bg-white focus:border-zinc-400 focus:ring-2 focus:ring-foreground/10 transition-colors"
                 value={form.notes}
                 onChange={(event) => setField("notes", event.target.value)}
                 placeholder="Internal notes for the ledger"
@@ -578,7 +580,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border bg-background px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-border bg-white px-6 py-3.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -596,7 +598,7 @@ export default function PurchaseModal({ open, onClose, onSave }: PurchaseModalPr
             Record Purchase
           </button>
         </div>
-      </DialogContent>
+      </SheetContent>
     </Dialog>
   );
 }
