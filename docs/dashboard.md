@@ -6,8 +6,7 @@
 
 The dashboard is the **first screen** after login. In one look the owner should see:
 - **How much gold and stock the shop holds right now**, and roughly what it is worth.
-- **What needs attention** (gold out with karigars for a long time, rates not updated…).
-- **What happened recently**, with a click through to the page for details.
+- A click through to the page for details from every card.
 
 It **replaces the old "Summary" tab** of Stock Management, which was removed.
 
@@ -26,47 +25,27 @@ Everything on the dashboard is **read-only**. Each card links to the page where 
 | **Jewellery in stock** | Pieces available across Gold, Diamond and Silver stock, with total pieces | Stock Management |
 | **Stock value** | Total cost of all available pieces | Stock Management |
 
-### 2. Gold overview
+### 2. Gold overview (donut, left of the stock card)
 
-One card per gold stock, the same numbers as on the gold pages, each linking there:
-- **Pure gold**: weight, fine gold.
-- **Old gold** (as bought): weight, number of items in stock.
-- **In melting**: weight with karigars, number of lots out.
-- **Available gold** (after melting): weight, fine gold.
-- **Gold coins**: pieces, weight.
+Both cards share one row (Gold 2/5 wide, Jewellery stock 3/5) to show more in less space.
+- A **donut** of where the fine gold is: Pure gold, Old gold, In melting, Available gold (after melting), Gold coins. Fixed colors in that order (dataviz palette slots 1 to 5), 2px gaps between slices.
+- The middle shows the total fine gold; hovering a slice shows its fine weight and share.
+- A legend beside it lists each part with its weight (and fine, items, lots or pieces) and links to the page.
 
-A bar under the cards shows **how the fine gold is split** between these stocks.
+### 3. Jewellery stock overview (one card)
 
-### 3. Jewellery stock overview
+- One **bar per metal** (Gold, Diamond, Silver): blue = available, grey = sold, bar length = pieces of that metal. Beside it: available / total, weight (gold g, diamond ct, silver g) and value. Each row links to its stock page.
+- **Top categories in stock** across all metals (top 5).
+- The three separate metal cards were replaced by this card (23 Dec 2026).
 
-One card each for **Gold**, **Diamond** and **Silver** jewellery:
-- Available pieces of total, sold pieces.
-- Weight in stock (gold g, diamond ct, silver g).
-- Value of available pieces.
-- **Top categories** in stock (Ring, Chain, Earring…) with counts.
-- Where the pieces came from: Purchased / Karigar / Opening stock.
+### 4. Needs attention and Recent activity: removed (23 Dec 2026)
 
-### 4. Needs attention
-
-A short list, only when something applies:
-- **Gold rate not updated today.**
-- **Gold with a karigar for more than 7 days** (melting not received yet).
-- **Stock pieces without a value** (total cost is 0).
-- **Deleted stock pieces** in the last 7 days (with a link to Deletion Audit).
-
-Each line links to the page that fixes it.
-
-### 5. Recent activity
-
-The latest 8 events across the app, newest first:
-- Gold purchases, sales and issues (Pure Gold, Old Gold, Gold Coins).
-- Melting sent and received.
-- Stock pieces added and deleted.
+Both were taken off the dashboard on request. A stale gold rate still shows on the gold value tile.
 
 ### 6. Sales and karigar work (from the existing sample data)
 
-- Latest day's sales total.
-- Karigar jobs in progress, by status (Pending / Issue / Processing / Receive).
+- Latest day's sales total, with a **7-day column chart** of daily sales underneath (hover a day for its total and bills).
+- Karigar jobs in progress, as **4 number boxes** by status (Pending / Issue / Processing / Receive). Numbers, not bars: with 4 statuses (often equal) bars all looked full.
 - Latest payments (income and expense).
 
 These modules are not rebuilt yet, so the numbers come from their current sample data.
@@ -105,5 +84,5 @@ Buttons at the top, next to the greeting: Pure gold purchase, Old gold purchase,
 ## Decisions (20 Dec 2026)
 
 1. Gold value uses the **sell** rate.
-2. "Gold with a karigar too long" means **more than 7 days**.
-3. Still open: anything else for "Needs attention", for example low stock of a category.
+2. "Gold with a karigar too long" meant **more than 7 days** (used by Needs attention, now removed).
+3. 23 Dec 2026: Needs attention and Recent activity removed from the dashboard.
