@@ -77,7 +77,7 @@ Buttons at the top, next to the greeting: Pure gold purchase, Old gold purchase,
 
 - Charts over time (daily sales, stock trend): needs dated history that the sample data doesn't have yet.
 - Branch filter: branches exist in Settings but entries don't record a branch yet.
-- Silver and diamond **raw material** (Silver Management, Diamond Management): not part of this dashboard until those modules are redesigned.
+- Silver and diamond **raw material** (Silver Management, Diamond Management): not on this dashboard yet. Silver Management now works like Gold (see silver-management.md), so a silver card can be added the same way as the gold one.
 
 ---
 

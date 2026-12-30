@@ -3,6 +3,7 @@
 > **Date:** 16 Dec 2026
 > **Status:** frontend only, with sample data. Entries are saved in the browser, not on a server.
 > **Open questions:** [gold-management-questions.md](gold-management-questions.md)
+> **Silver:** Silver Management is built the same way; see [silver-management.md](silver-management.md).
 
 **Contents:** [The idea](#the-idea) · [Pure Gold](#pure-gold) · [Old Gold](#old-gold) · [Gold Coins](#gold-coins) · [On every page](#on-every-page) · [Opening stock](#opening-stock) · [Settings changes](#settings-changes-made-with-this) · [Not built yet](#not-built-yet) · [Clean up](#clean-up)
 

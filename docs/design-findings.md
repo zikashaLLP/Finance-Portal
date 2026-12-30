@@ -151,6 +151,8 @@ Increase height (`py-2 px-4`) and group Opening / Closing / Transactions count i
 
 ## 5. Silver Management
 
+> **Update 23 Dec 2026:** this page was replaced. Silver Management now works like Gold Management (see silver-management.md), so the notes below are about the old page.
+
 ### 🔴 Entry form dominates the viewport, pushing history off-screen
 The "New Transaction" form occupies ~55% of the viewport, immediately hiding the 40-entry transaction history. On pages with persistent entry forms, use a **side-by-side layout** (form 30% / table 70%) or collapse the form behind a `+ New Transaction` toggle button.
 

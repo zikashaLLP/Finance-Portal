@@ -27,6 +27,7 @@ Reports become a **menu with one page per report**, like Gold, Stock and Diamond
 |---|---|---|
 | Gold Stock | `/reports/gold-stock` | For a date range: **opening** (end of the day before From), **change** and **closing** (end of To) for Pure gold, Old gold (not melted), In melting, Available gold (after melting) and Gold coins, in weight and fine. "All time" starts from the openings in Settings. Below: every gold entry in the range (date, stock, type, party, weight, fine, amount). |
 | Melting | `/reports/melting` | Melts sent in the range: karigar, sent date, weight and fine sent, received date, weight and fine back, **loss** (g and %), days with the karigar, status (with karigar / received). Totals per karigar on top. |
+| Silver Stock | `/reports/silver-stock` | Same as Gold Stock, for Pure Silver, Old Silver (not melted), In melting, Available silver and Silver Coins. Below: every silver entry in the range. See silver-management.md. |
 | Diamond Stock | `/reports/diamond-stock` | Per quality for the range: opening, bought (ct and ₹), issued, sold, closing. Below: every purchase, issue and sale in the range. |
 | Jewellery Stock | `/reports/jewellery-stock` | Stock pieces by metal and category: available pieces, gold / diamond / silver weight, value, sold pieces. Filter by metal. Uses the "Added on" date for the range. |
 | Stock Tally | `/reports/stock-tally` | Unchanged (was a tab). |
@@ -55,3 +56,4 @@ Reports become a **menu with one page per report**, like Gold, Stock and Diamond
 - New: `GoldStockReport`, `MeltingReport` (filter: with karigar / received), `DiamondStockReport`, `JewelleryStockReport` (filter: metal) in `modules/reports/pages/`.
 - Transactions, Karigar, Material and Stock Tally are the old tabs, each on its own page.
 - Checked: Gold Stock closing (All time) equals the dashboard fine gold; Diamond Stock closing equals Quality Tracking's total.
+- Added 23 Dec 2026: **Silver Stock** (`SilverStockReport`), reading Silver Management, built the same way as Gold Stock.
