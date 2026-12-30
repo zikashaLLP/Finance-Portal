@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cn, formatDate } from "@/lib/utils";
 import { MATERIAL_UNIT, fineGold, useJewelleryState, type Material, type WorkOrder } from "@/modules/jewellery/data/jewelleryBook";
+import { useDiamondState, type DiamondState } from "@/modules/diamond/data/diamondBook";
 
 /* Karigar ledger, worked out from work orders. Units: gold in fine grams, diamonds in ct per quality, silver in grams.
    Issued adds to what the karigar holds; returned and "used in piece" (on receive) take it off. */
@@ -23,22 +24,32 @@ function linesOf(wo: WorkOrder): Line[] {
   return out;
 }
 
+/** Diamonds issued outside work orders (Quality Tracking) and returned on Diamond Management → Reassortment. */
+function diamondLines(ds: DiamondState, karigar: string): Line[] {
+  return [
+    ...ds.issues.filter((i) => i.issuedTo === karigar && i.weight > 0 && !i.id.startsWith("wo-")).map((i) => ({ date: i.date, wo: i.comment || "—", what: `Diamond ${i.quality}`, type: "diamond" as const, inQty: i.weight, outQty: 0, note: "Issued" })),
+    ...ds.returns.filter((x) => x.karigar === karigar).map((x) => ({ date: x.date, wo: x.orderNo ? `Order ${x.orderNo}` : "—", what: `Diamond ${x.quality}`, type: "diamond" as const, inQty: 0, outQty: x.weight, note: "Returned (Reassortment)" })),
+  ];
+}
+
 export default function LedgerTab() {
   const js = useJewelleryState();
+  const ds = useDiamondState();
   const byKarigar = new Map<string, WorkOrder[]>();
   for (const w of js.workOrders) if (w.karigar) byKarigar.set(w.karigar, [...(byKarigar.get(w.karigar) ?? []), w]);
+  for (const k of [...ds.issues.filter((i) => i.weight > 0 && !i.id.startsWith("wo-")).map((i) => i.issuedTo), ...ds.returns.map((x) => x.karigar)]) if (k && !byKarigar.has(k)) byKarigar.set(k, []);
   const names = [...byKarigar.keys()].sort();
   const [pick, setPick] = useState<string>("");
   const active = pick && byKarigar.has(pick) ? pick : names[0] ?? "";
 
   const summary = names.map((n) => {
-    const lines = byKarigar.get(n)!.flatMap(linesOf);
+    const lines = [...byKarigar.get(n)!.flatMap(linesOf), ...diamondLines(ds, n)];
     const bal = (t: Material["type"]) => r3(lines.filter((l) => l.type === t).reduce((s, l) => s + l.inQty - l.outQty, 0));
     const labour = byKarigar.get(n)!.filter((w) => w.status === "received").reduce((s, w) => s + w.labour, 0);
     const open = byKarigar.get(n)!.filter((w) => w.status === "assigned" || w.status === "in_progress").length;
     return { n, gold: bal("gold"), diamond: bal("diamond"), silver: bal("silver"), labour, open };
   });
-  const lines = active ? byKarigar.get(active)!.flatMap(linesOf).sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const lines = active ? [...byKarigar.get(active)!.flatMap(linesOf), ...diamondLines(ds, active)].sort((a, b) => a.date.localeCompare(b.date)) : [];
   let running = new Map<string, number>();
 
   return (

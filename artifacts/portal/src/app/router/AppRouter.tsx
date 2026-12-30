@@ -27,6 +27,7 @@ import PurchaseManagement from "../../modules/purchase/pages/PurchaseManagement"
 import DiamondQualityTracking from "../../modules/diamond/pages/DiamondQualityTracking";
 import DiamondOrders from "../../modules/diamond/pages/DiamondOrders";
 import DiamondPurchase from "../../modules/diamond/pages/DiamondPurchase";
+import DiamondReassortment from "../../modules/diamond/pages/DiamondReassortment";
 import JewelleryOrders from "../../modules/jewellery/pages/JewelleryOrders";
 import ComingSoon from "../../pages/ComingSoon";
 import Accounts from "../../modules/accounts/pages/Accounts";
@@ -215,7 +216,11 @@ export default function AppRouter() {
         </Route>
 
         <Route path="/karigar/diamond-returns">
-          <MainLayout><KarigarManagement key="diamond-returns" tab="diamond-returns" /></MainLayout>
+          <Redirect to="/diamond/reassortment" />
+        </Route>
+
+        <Route path="/diamond/reassortment">
+          <MainLayout><DiamondReassortment /></MainLayout>
         </Route>
 
         <Route path="/karigar/bulk">

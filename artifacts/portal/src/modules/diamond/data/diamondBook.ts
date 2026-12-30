@@ -17,7 +17,22 @@ export interface Order {
   estimatedPrice: number | null; orderDate: string; targetDelivery: string | null; status: OrderStatus;
   diamondType?: DiamondOrderType; perCaratRate?: number; specialInstructions?: string;
 }
-export interface DiamondState { purchases: DiamondPurchase[]; issues: DiamondIssue[]; orders: Order[] }
+/** Diamonds a karigar gives back (Diamond Management → Reassortment). Pending until sorted into qualities. */
+export interface Reassort { date: string; split: Record<string, number>; by: string; notes: string }
+export interface DiamondReturn { id: string; date: string; issueId: string; quality: string; weight: number; karigar: string; orderNo: string; notes: string; reassort?: Reassort }
+export interface DiamondState { purchases: DiamondPurchase[]; issues: DiamondIssue[]; orders: Order[]; returns: DiamondReturn[] }
+
+const SAMPLE_RETURNS: DiamondReturn[] = [
+  { id: "r-1", date: "2026-08-04", issueId: "i-t16", quality: "2D", weight: 0.15, karigar: "Raju Soni", orderNo: "1539", notes: "" },
+  { id: "r-2", date: "2026-09-03", issueId: "i-t16", quality: "2D", weight: 0.115, karigar: "Raju Soni", orderNo: "1350", notes: "12 PC RETURN AAYA HAI" },
+  { id: "r-3", date: "2026-07-28", issueId: "i-t16", quality: "2D", weight: 0.4, karigar: "Raju Soni", orderNo: "1512", notes: "Mixed sizes back",
+    reassort: { date: "2026-07-30", split: { "1D": 0.1, "2D": 0.25 }, by: "Admin User", notes: "0.050 ct chips lost" } },
+];
+/** Carats sorted on a reassortment, and what is missing (returned − sorted). */
+export const sortedOf = (r: DiamondReturn) => Object.values(r.reassort?.split ?? {}).reduce((t, x) => t + x, 0);
+export const discrepancyOf = (r: DiamondReturn) => Math.round((r.weight - sortedOf(r)) * 1000) / 1000;
+/** Carats still with the karigar on an issue: issued − returned. */
+export const issueLeft = (s: DiamondState, i: DiamondIssue) => Math.round((i.weight - s.returns.filter((r) => r.issueId === i.id).reduce((t, r) => t + r.weight, 0)) * 1000) / 1000;
 
 const SAMPLE_PURCHASES: DiamondPurchase[] = [
   { id:"p-t1", date:"2026-01-28", vendor:"Shree Diamonds", lot:"DB-101", kind:"Loose", quality:"SHADE", weight:3.285, total:10512, payment:"RTGS", comment:"" },
@@ -34,14 +49,14 @@ const SAMPLE_PURCHASES: DiamondPurchase[] = [
 ];
 
 const SAMPLE_ISSUES: DiamondIssue[] = [
-  { id:"i-t4", date:"2026-03-18", quality:"SHADE", weight:5.122, issuedTo:"Karigar 7", comment:"Order 1490" },
-  { id:"i-t5", date:"2026-02-05", quality:"SHADE", weight:4.370, issuedTo:"Karigar 12", comment:"Bulk issue" },
-  { id:"i-t8", date:"2026-10-10", quality:"4D", weight:0.300, issuedTo:"Karigar 23", comment:"Ring set" },
-  { id:"i-t12", date:"2026-07-14", quality:"CVD", weight:3.170, issuedTo:"Karigar 23", comment:"Order 1525" },
-  { id:"i-t14", date:"2026-07-14", quality:"2D", weight:0.020, issuedTo:"Karigar 23", comment:"Order 1524" },
-  { id:"i-t15", date:"2026-07-14", quality:"2D", weight:0.050, issuedTo:"Karigar 23", comment:"Order 1523" },
-  { id:"i-t16", date:"2026-07-10", quality:"2D", weight:4.860, issuedTo:"Karigar 12", comment:"Bulk issue" },
-  { id:"i-t18", date:"2026-07-14", quality:"1D", weight:1.640, issuedTo:"Karigar 7", comment:"Order 2012" },
+  { id:"i-t4", date:"2026-03-18", quality:"SHADE", weight:5.122, issuedTo:"Santosh Kumar", comment:"Order 1490" },
+  { id:"i-t5", date:"2026-02-05", quality:"SHADE", weight:4.370, issuedTo:"Raju Soni", comment:"Bulk issue" },
+  { id:"i-t8", date:"2026-10-10", quality:"4D", weight:0.300, issuedTo:"Mohan Lal", comment:"Ring set" },
+  { id:"i-t12", date:"2026-07-14", quality:"CVD", weight:3.170, issuedTo:"Mohan Lal", comment:"Order 1525" },
+  { id:"i-t14", date:"2026-07-14", quality:"2D", weight:0.020, issuedTo:"Mohan Lal", comment:"Order 1524" },
+  { id:"i-t15", date:"2026-07-14", quality:"2D", weight:0.050, issuedTo:"Mohan Lal", comment:"Order 1523" },
+  { id:"i-t16", date:"2026-07-10", quality:"2D", weight:4.860, issuedTo:"Raju Soni", comment:"Bulk issue" },
+  { id:"i-t18", date:"2026-07-14", quality:"1D", weight:1.640, issuedTo:"Santosh Kumar", comment:"Order 2012" },
 ];
 
 const SAMPLE_ORDERS: Order[] = [
@@ -63,16 +78,16 @@ const SAMPLE_ORDERS: Order[] = [
 export const isSold = (o: Order) => o.status === "delivered" || o.status === "completed";
 export const soldOn = (o: Order) => o.targetDelivery ?? o.orderDate;
 
-const KEY = "portal.diamondBook.v2";
+const KEY = "portal.diamondBook.v3";
 let state: DiamondState = load();
 const listeners = new Set<() => void>();
 
 function load(): DiamondState {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s && Array.isArray(s.purchases) && Array.isArray(s.issues) && Array.isArray(s.orders)) return s;
+    if (s && Array.isArray(s.purchases) && Array.isArray(s.issues) && Array.isArray(s.orders)) return { ...s, returns: Array.isArray(s.returns) ? s.returns : [] };
   } catch { /* unreadable */ }
-  return { purchases: SAMPLE_PURCHASES, issues: [...SAMPLE_ISSUES, ...SAMPLE_DIAMOND_ISSUES], orders: SAMPLE_ORDERS };
+  return { purchases: SAMPLE_PURCHASES, issues: [...SAMPLE_ISSUES, ...SAMPLE_DIAMOND_ISSUES], orders: SAMPLE_ORDERS, returns: SAMPLE_RETURNS };
 }
 
 export function setDiamondState(change: (s: DiamondState) => DiamondState) {
@@ -90,11 +105,21 @@ export interface Quality { id: string; name: string; purchases: QualityRow[]; is
 export function qualitiesOf(s: DiamondState): Quality[] {
   const names: string[] = [];
   const add = (n: string) => { if (n && !names.includes(n)) names.push(n); };
-  s.purchases.forEach((p) => add(p.quality)); s.issues.forEach((i) => add(i.quality)); s.orders.filter(isSold).forEach((o) => add(o.quality));
+  /* returns: carats back from the karigar (minus on the issue side); a reassortment moves them into the sorted qualities */
+  const moves: { id: string; date: string; quality: string; weight: number; who: string; note: string }[] = [];
+  for (const r of s.returns ?? []) {
+    moves.push({ id: r.id, date: r.date, quality: r.quality, weight: -r.weight, who: r.karigar, note: `Returned · order ${r.orderNo}` });
+    if (r.reassort) {
+      moves.push({ id: `${r.id}-out`, date: r.reassort.date, quality: r.quality, weight: r.weight, who: r.reassort.by, note: "Sent to reassortment" });
+      for (const [q, ct] of Object.entries(r.reassort.split)) if (ct > 0) moves.push({ id: `${r.id}-${q}`, date: r.reassort.date, quality: q, weight: -ct, who: r.reassort.by, note: "From reassortment" });
+    }
+  }
+  s.purchases.forEach((p) => add(p.quality)); s.issues.forEach((i) => add(i.quality)); s.orders.filter(isSold).forEach((o) => add(o.quality)); moves.forEach((m) => add(m.quality));
   return names.map((name) => ({
     id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name,
     purchases: s.purchases.filter((p) => p.quality === name).map((p) => ({ id: p.id, date: p.date, weight: p.weight, who: p.vendor, note: p.lot, amount: p.total })),
-    issues: s.issues.filter((i) => i.quality === name).map((i) => ({ id: i.id, date: i.date, weight: i.weight, who: i.issuedTo, note: i.comment, amount: 0 })),
+    issues: [...s.issues.filter((i) => i.quality === name).map((i) => ({ id: i.id, date: i.date, weight: i.weight, who: i.issuedTo, note: i.comment, amount: 0 })),
+      ...moves.filter((m) => m.quality === name).map((m) => ({ ...m, amount: 0 }))],
     sales: s.orders.filter((o) => isSold(o) && o.quality === name).map((o) => ({ id: o.id, date: soldOn(o), weight: o.weightCt, who: o.client, note: `Order ${o.orderNo}`, amount: o.estimatedPrice ?? 0 })),
   }));
 }
@@ -103,7 +128,7 @@ export const stockOf = (q: Quality) => sum(q.purchases) - sum(q.issues) - sum(q.
 
 /** Carats of a quality in stock, leaving out one purchase or order (the one being edited or deleted). */
 export function stockFor(s: DiamondState, quality: string, except?: string) {
-  const q = qualitiesOf({ purchases: s.purchases.filter((p) => p.id !== except), issues: s.issues, orders: s.orders.filter((o) => o.id !== except) }).find((x) => x.name === quality);
+  const q = qualitiesOf({ ...s, purchases: s.purchases.filter((p) => p.id !== except), orders: s.orders.filter((o) => o.id !== except) }).find((x) => x.name === quality);
   return q ? stockOf(q) : 0;
 }
 export const getDiamondState = () => state;

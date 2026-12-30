@@ -31,7 +31,7 @@ import {
   RotateCcw,
   Layers,
   ArrowLeftRight,
-  Crown, BookOpen } from "lucide-react";
+  Crown, BookOpen, Shuffle } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +63,6 @@ const JEWELLERY_SUB_ITEMS: NavItem[] = [
 const KARIGAR_SUB_ITEMS: NavItem[] = [
   { name: "Work Orders",      icon: ClipboardList, path: "/karigar/work-orders"     },
   { name: "Karigar Ledger",   icon: BookOpen,      path: "/karigar/ledger"          },
-  { name: "Diamond Returns",  icon: Diamond,       path: "/karigar/diamond-returns" },
   { name: "Bulk Management",  icon: Layers,        path: "/karigar/bulk"            },
 ];
 
@@ -90,6 +89,7 @@ const DIAMOND_SUB_ITEMS = [
   { name: "Quality Tracking", icon: Gem,     path: "/diamond/quality" },
   { name: "Sell",             icon: ShoppingCart,  path: "/diamond/sell" },
   { name: "Purchase",         icon: ShoppingBag,   path: "/diamond/purchase" },
+  { name: "Reassortment",     icon: Shuffle,       path: "/diamond/reassortment" },
 ];
 
 const AUDIT_SUB_ITEMS: NavItem[] = [
